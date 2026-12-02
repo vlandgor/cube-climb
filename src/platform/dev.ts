@@ -1,4 +1,5 @@
 import { GS } from "../core/state";
+import { P } from "../config/params";
 
 // ---------------------------------------------------------------------------
 // DEV CHANNEL — the build on GitHub Pages that the "Cube Climb Dev" app loads. The
@@ -25,6 +26,10 @@ function checkForUpdate(){
 
 export function initDev(){
   if(!IS_DEV) return;
+  // TEMPORARY, for testing new features in Cube Climb Dev only (the Play build is untouched):
+  // elevators and rockets show up right at the start of a run. remove before release.
+  P.elevStart=12; P.elevChance=0.06; P.elevPeak=0.06;
+  P.rktStart=8; P.rktFull=9; P.rocketChance=0.03; P.rocketMax=0.03;
   // which branch and commit is running, on the main menu only
   var tag = document.createElement("div");
   tag.textContent = "DEV · " + (BRANCH ? BRANCH + " · " : "") + COMMIT;
