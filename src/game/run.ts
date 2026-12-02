@@ -9,6 +9,7 @@ import { allBest, save } from "../storage/save";
 import { $, show } from "../ui/dom";
 import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
+import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { grow, newTip } from "../world/generate";
 import { addPlat, waysUp } from "../world/grid";
 import type { Plat } from "../core/types";
@@ -26,7 +27,7 @@ export function reset(){
   GS.pl={x:0,y:0,vx:0,vy:0,ground:true,p:root,sq:0,boost:0,djLeft:P.dj?P.djMax:0};
   GS.best=0; GS.maxY=0; GS.autoT=-1; GS.flash=0; GS.buf=null; GS.reject=0;
   GS.gt=0; GS.fuses=[]; GS.debris=[]; GS.puffs=[]; GS.bursts=[]; GS.clearQ=[]; GS.ride=null; GS.rocket=null; GS.shieldTo=-1; GS.lastLift=null;
-  GS.turns=[]; GS.foes=[]; GS.critters=[]; GS.critNext=0; GS.taught={};
+  GS.turns=[]; GS.foes=[]; GS.critters=[]; GS.critNext=0; GS.taught={}; resetBeasts();
   GS.lastIntent={dir:1,up:true};
   held["-1"]=held["1"]=false; consumed["-1"]=consumed["1"]=false;
   forks=[]; lastSafe=root; GS.offerOn=false; GS.reviveGrace=0;
@@ -81,7 +82,7 @@ export function doRevive(){
   GS.offerOn=false; GS.revivesLeft--;
   var q=revivePoint();
   if(GS.ride) parkLift();                            // a lift you jumped off still arrives
-  GS.foes=[]; GS.critters=[]; GS.buf=null; GS.flash=0;
+  GS.foes=[]; GS.critters=[]; clearBeasts(); GS.buf=null; GS.flash=0;
   GS.pl.x=q.x; GS.pl.y=q.y; GS.pl.vx=0; GS.pl.vy=0; GS.pl.ground=true; GS.pl.p=q; GS.pl.sq=1.2;
   GS.pl.boost=0; GS.pl.djLeft=P.dj?P.djMax:0;
   GS.maxY=q.y;                                   // the death line restarts from here

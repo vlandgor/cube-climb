@@ -21,6 +21,7 @@ export interface Plat {
   eseed?: number; ec?: boolean; ect?: number; ecl?: number;   // elevator candidate + shaft check cache
   stops?: number[]; rcool?: number;                      // elevator: its three stop rows, cooldown
   turn?: number; merge?: number; foeDone?: number;       // structure markers
+  slpDone?: number;                                      // a fork already rolled for a sleeper
   _t?: boolean;                                          // scratch flag used while pruning
 }
 

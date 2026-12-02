@@ -6,6 +6,7 @@ import { beginRun, reset } from "../game/run";
 import { save, writeSave } from "../storage/save";
 import { syncPad } from "./pad";
 import { key } from "../world/grid";
+import { clearBeasts } from "../entities/beasts";
 
 // TUNING PANEL — every slider and switch is bound to a field of P and applies live.
 // spacing changes rescale the structure in place — the run is never thrown away
@@ -21,7 +22,7 @@ function rescale(osx: number, osy: number){
   GS.pl.x*=rx; GS.pl.y*=ry; GS.maxY*=ry; GS.camX*=rx; GS.camY*=ry;
   if(GS.pl.ground && GS.pl.p){ GS.pl.x=GS.pl.p.x; GS.pl.y=GS.pl.p.y; }
   if(GS.ride){ GS.ride.from*=ry; GS.ride.to*=ry; GS.ride.y*=ry; }
-  GS.foes=[]; GS.critters=[];                          // in-flight creatures don't survive a rescale
+  GS.foes=[]; GS.critters=[]; clearBeasts();           // in-flight creatures don't survive a rescale
   for(i=0;i<GS.debris.length;i++){ GS.debris[i].x*=rx; GS.debris[i].y*=ry; }
   syncPad();
 }

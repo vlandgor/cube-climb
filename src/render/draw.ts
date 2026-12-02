@@ -11,6 +11,7 @@ import { drawBursts } from "./burst";
 import { allBest } from "../storage/save";
 import { syncPad } from "../ui/pad";
 import { danger } from "../world/difficulty";
+import { BE } from "../entities/beasts";
 import { t } from "../i18n";
 import { deathY, waysUp } from "../world/grid";
 import { cooling, isElev } from "../world/tiles";
@@ -214,6 +215,8 @@ export function draw(){
     ctx.globalAlpha=1;
   }
 
+  drawBeasts(sx,sy,fs);
+
   // the faller: cream cube, wide round eyes. a streak while it drops, a squash on landing.
   for(var ci=0;ci<GS.critters.length;ci++){
     var cr=GS.critters[ci], CX=sx(cr.x), CY=sy(cr.y), csq=Math.max(0,cr.sq);
@@ -315,6 +318,62 @@ export function draw(){
     var dz=danger(row);
     hp.textContent=Math.round(dz*100)+"%";
     hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+  }
+}
+// the new enemies. swooper: a dark bat; mirror: a violet cube with a glassy stripe;
+// sleeper: a green cube with closed eyes and a "z", wide-eyed when awake.
+function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: number){
+  for(var i=0;i<BE.swoops.length;i++){
+    var w=BE.swoops[i], Y=sy(w.y)-fs*0.75;
+    if(w.st==="warn"){                                  // the row it will cross
+      var pl=0.5+0.5*Math.sin(GS.gt*30);
+      ctx.strokeStyle="rgba(200,130,255,"+(0.5+0.5*pl)+")"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
+      ctx.beginPath(); ctx.moveTo(-GS.W,Y); ctx.lineTo(2*GS.W,Y); ctx.stroke(); ctx.setLineDash([]);
+      var ex=w.dir>0 ? 14 : GS.W-14;                    // an arrow on the side it comes from
+      ctx.fillStyle="rgba(210,150,255,"+(0.5+0.5*pl)+")";
+      ctx.beginPath(); ctx.moveTo(ex+w.dir*10,Y); ctx.lineTo(ex-w.dir*4,Y-8); ctx.lineTo(ex-w.dir*4,Y+8); ctx.fill();
+      continue;
+    }
+    var X=sx(w.x), flap=Math.sin(GS.gt*40)*fs*0.45;
+    ctx.fillStyle="#3b2a55";
+    ctx.beginPath(); ctx.moveTo(X-fs*0.25,Y); ctx.lineTo(X-fs*1.1,Y-flap); ctx.lineTo(X-fs*0.7,Y+fs*0.15); ctx.lineTo(X-fs*0.4,Y+fs*0.05); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(X+fs*0.25,Y); ctx.lineTo(X+fs*1.1,Y-flap); ctx.lineTo(X+fs*0.7,Y+fs*0.15); ctx.lineTo(X+fs*0.4,Y+fs*0.05); ctx.fill();
+    ctx.fillStyle="#5a3f80"; ctx.beginPath(); ctx.arc(X,Y,fs*0.38,0,6.3); ctx.fill();
+    ctx.fillStyle="#ffdd66"; ctx.fillRect(X-fs*0.18,Y-fs*0.12,3,3); ctx.fillRect(X+fs*0.08,Y-fs*0.12,3,3);
+  }
+  for(i=0;i<BE.mirrors.length;i++){
+    var m=BE.mirrors[i], MX=sx(m.x), MY=sy(m.y);
+    if(m.st==="tele") ctx.globalAlpha=0.4+0.4*Math.sin(GS.gt*30);
+    ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(MX,MY+3,fs*0.5,3.5,0,0,6.3); ctx.fill();
+    ctx.fillStyle="#8a5cf0"; rr(MX-fs/2,MY-fs,fs,fs,5); ctx.fill();
+    ctx.save(); ctx.beginPath(); rr(MX-fs/2,MY-fs,fs,fs,5); ctx.clip();   // glassy stripe
+    ctx.fillStyle="rgba(255,255,255,.35)";
+    ctx.beginPath(); ctx.moveTo(MX-fs*0.1,MY-fs); ctx.lineTo(MX+fs*0.15,MY-fs); ctx.lineTo(MX-fs*0.3,MY); ctx.lineTo(MX-fs*0.55,MY); ctx.fill();
+    ctx.restore();
+    var lk=GS.pl.x<m.x ? 1 : -1;                         // it looks the OTHER way: a mirror
+    ctx.fillStyle="#f1e8ff";
+    ctx.fillRect(MX-fs*0.24+lk*2,MY-fs*0.62,4,4); ctx.fillRect(MX+fs*0.1+lk*2,MY-fs*0.62,4,4);
+    ctx.globalAlpha=1;
+  }
+  for(i=0;i<BE.sleepers.length;i++){
+    var z=BE.sleepers[i], ZX=sx(z.x), ZY=sy(z.y), awake=z.st!=="sleep";
+    var shake = z.st==="wake" ? Math.sin(GS.gt*70)*2.5 : 0;
+    ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(ZX,ZY+3,fs*0.5,3.5,0,0,6.3); ctx.fill();
+    var breathe = awake ? 0 : Math.sin(GS.gt*2.2)*1.5;
+    ctx.fillStyle = z.st==="wake" ? "#e0a030" : "#4fae6a";
+    rr(ZX-fs/2+shake,ZY-fs-breathe,fs,fs+breathe,6); ctx.fill();
+    ctx.fillStyle="#123a1e";
+    if(!awake){
+      ctx.fillRect(ZX-fs*0.28,ZY-fs*0.5,7,2); ctx.fillRect(ZX+fs*0.06,ZY-fs*0.5,7,2);
+      var zt=(GS.gt*0.8+i*0.37)%1;                      // a drifting "z"
+      ctx.fillStyle="rgba(200,240,210,"+(1-zt)+")"; ctx.font="bold "+(10+zt*6)+"px system-ui,sans-serif";
+      ctx.textAlign="center"; ctx.fillText("z",ZX+fs*0.5+zt*8,ZY-fs-4-zt*18);
+    }else{
+      ctx.beginPath(); ctx.arc(ZX-fs*0.2+shake,ZY-fs*0.55,3.4,0,6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(ZX+fs*0.2+shake,ZY-fs*0.55,3.4,0,6.3); ctx.fill();
+      if(z.st==="wake"){ ctx.fillStyle="rgba(255,190,80,.95)"; ctx.font="bold 15px system-ui,sans-serif";
+        ctx.textAlign="center"; ctx.fillText("!",ZX,ZY-fs-8); }
+    }
   }
 }
 // a pickup floating above its tile, bobbing, with a soft glow: rocket (orange) or shield (blue)

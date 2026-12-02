@@ -2,6 +2,7 @@ import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { gapCell } from "./airLesson";
+import { mirrorsReact } from "../entities/beasts";
 import { syncPad } from "../ui/pad";
 import { isHole, key, neighbour } from "../world/grid";
 import type { Intent, Plat, Target } from "../core/types";
@@ -59,7 +60,7 @@ function backHop(it: Intent){
   var t=(v0+Math.sqrt(v0*v0-2*g*dy))/g;
   GS.pl.vy=v0; GS.pl.vx=it.dir*2*P.stepX/t; GS.pl.ground=false; GS.pl.p=null; GS.pl.sq=1;
   GS.pl.boost=0; GS.lastIntent=it; GS.buf=null; GS.pl.gapTo=null;
-  sfx("back");
+  sfx("back"); mirrorsReact(it);
 }
 
 function jump(it: Intent, span?: number){
@@ -78,6 +79,7 @@ function jump(it: Intent, span?: number){
   GS.pl.vy=v0; GS.pl.vx=it.dir*span*P.stepX/t; GS.pl.ground=false; GS.pl.p=null; GS.pl.sq=1;
   GS.pl.boost=0; GS.lastIntent=it; GS.buf=null; GS.pl.gapTo=null;
   sfx(span>1 ? "launch" : it.up ? "jump" : "drop");
+  mirrorsReact(it);
 }
 
 export function act(it: Intent, fromTwo?: boolean){
@@ -119,7 +121,7 @@ function jumpOffLift(it: Intent){
   GS.pl.boost=0; GS.pl.gapTo=null; GS.pl.djLeft = P.dj ? P.djMax : 0;
   arcTo(gx*P.stepX, gy*P.stepY);
   GS.lastIntent=it; GS.buf=null;
-  sfx(it.up ? "jump" : "drop"); syncPad();
+  sfx(it.up ? "jump" : "drop"); mirrorsReact(it); syncPad();
 }
 export function exec(it: Intent){
   var cur=GS.pl.p;

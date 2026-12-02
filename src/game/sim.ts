@@ -2,6 +2,7 @@ import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { maybeCritter, updateCritters } from "../entities/faller";
+import { updateBeasts } from "../entities/beasts";
 import { trySpawn, updateFoes } from "../entities/walker";
 import { learnedAirJump } from "./airLesson";
 import { flyRocket, launchRocket } from "./rocket";
@@ -32,6 +33,7 @@ export function step(dt: number){
   trySpawn();
   updateFoes(dt);
   updateCritters(dt);
+  updateBeasts(dt);
   if(GS.state!=="play") return;
   if(GS.ride){
     var r=GS.ride;

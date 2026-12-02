@@ -9,6 +9,7 @@ import { syncPad } from "../ui/pad";
 import { checkUnlocks } from "../ui/skins";
 import { waysUp } from "../world/grid";
 import { calmRows } from "../world/tiles";
+import { clearBeasts } from "../entities/beasts";
 import type { Plat } from "../core/types";
 
 // ROCKET — a rare tile that blasts you rocketRows up the climb. you fly through
@@ -42,7 +43,7 @@ function pickLanding(gy: number, x: number){
 export function launchRocket(q: Plat){
   q.rkt=0;                                       // spent: a normal tile from now on
   GS.rocket={t:0, dur:P.rocketMs/1000, y0:q.y, gy0:q.gy, x:q.x, tgt:null, lockT:0, xLock:0, pt:0};
-  GS.foes=[]; GS.buf=null;
+  GS.foes=[]; clearBeasts(); GS.buf=null;
   GS.pl.ground=false; GS.pl.p=null; GS.pl.vx=0; GS.pl.vy=0; GS.pl.boost=0; GS.pl.gapTo=null;
   GS.pl.sq=1.3;
   sfx("rocket");

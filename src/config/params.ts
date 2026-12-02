@@ -12,6 +12,9 @@ export const P={
   gaps:true,                       // tiles missing from the stairs: air-jump across
   crit:true, critGap:9000, critSit:1400,
   foes:true, foeTrig:10, foeTele:800, foeHop:450,
+  swoop:true, swoopGap:7000, swoopTele:1100, swoopMs:900,      // bat: warning, then a dive across a row
+  mirror:true, mirGap:9000, mirJumps:8,                         // mirror cube: lives for this many of your jumps
+  sleeper:true, slpWind:700,                                    // sleeper: wind-up before its lunge
   revive:true, reviveMax:1, reviveWindow:5000, reviveGrace:2000,
 
   // ---- progression: each mechanic unlocks at a height (steps), appears once on its
@@ -28,6 +31,9 @@ export const P={
   foeStart:100,  foeFull:350,   foeChance:0.15,    foeMax:0.5,       // per eligible turn
   rktStart:120,  rktFull:400,   rocketChance:0.002,rocketMax:0.004,  // reward: rare, no lesson
   shdStart:60,   shdFull:300,   shieldChance:0.008,shieldMax:0.012,  // reward: the next rows are calm
+  slpStart:90,   slpFull:350,   slpChance:0.15,    slpMax:0.35,      // per fork ahead
+  mirStart:130,  mirFull:400,   mirChance:0.25,    mirMax:0.5,       // per check (every mirGap)
+  swoopStart:150,swoopFull:450, swoopChance:0.3,   swoopMax:0.6,     // per check (every swoopGap)
   pace:1,          // scales every unlock/peak height: <1 faster onboarding, >1 slower
   teach:true,      // guarantee each mechanic's first appearance right at its unlock
   teachRewards:false,   // ...and the first shield and rocket too (Cube Climb Dev)

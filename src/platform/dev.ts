@@ -33,10 +33,14 @@ function checkForUpdate(){
 export function initDev(){
   if(!IS_DEV) return;
   // TEMPORARY, for testing new features in Cube Climb Dev only (the Play build is untouched):
-  // elevators show up early, and every run has a shield by row ~5 and a rocket by row ~15.
+  // elevators, the new enemies and the pickups all show up early in every run.
   // remove before release.
   P.elevStart=12; P.elevChance=0.06; P.elevPeak=0.06;
-  P.teachRewards=true; P.shdStart=5; P.rktStart=15;
+  // in order: sleeper ~8, mirror ~15, swooper ~22, then a shield ~40 and a rocket ~60
+  // (enemies stay away during a shield, so they come first)
+  P.slpStart=8; P.slpChance=0.35; P.mirStart=15; P.mirChance=0.5; P.mirGap=6000;
+  P.swoopStart=22; P.swoopChance=0.5; P.swoopGap=6000;
+  P.teachRewards=true; P.shdStart=40; P.rktStart=60;
   // which branch and commit is running, on the main menu only
   var tag = document.createElement("div");
   tag.textContent = "DEV · " + (BRANCH ? BRANCH + " · " : "") + COMMIT;
