@@ -14,6 +14,7 @@ export interface Plat {
   frag?: number; hits?: number; fuse?: number;          // fragile: cracks, then collapses
   spr?: number;                                          // spring: next jump spans two steps
   rkt?: number;                                          // rocket: blasts you far up the climb
+  shd?: number;                                          // shield: the next shieldRows rows are calm
   rat?: number;                                          // ratchet: up only
   dn?: number;                                           // down only
   spk?: number; spUntil?: number; spA?: number;          // spikes: raised until spUntil, eased spA

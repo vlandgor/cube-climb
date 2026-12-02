@@ -11,6 +11,7 @@ import { drawBursts } from "./burst";
 import { allBest } from "../storage/save";
 import { syncPad } from "../ui/pad";
 import { danger } from "../world/difficulty";
+import { t } from "../i18n";
 import { deathY, waysUp } from "../world/grid";
 import { cooling, isElev } from "../world/tiles";
 import type { Plat } from "../core/types";
@@ -77,6 +78,8 @@ export function draw(){
     if(elev){
       ctx.fillStyle = isLift ? "rgba(240,140,220,.98)"
                    : (cooling(q) ? "rgba(150,96,136,.6)" : "rgba(214,107,190,.9)");
+    }else if(q.shd){
+      ctx.fillStyle = "rgba(110,"+Math.round(170+20*Math.sin(GS.now*5))+",255,.95)";
     }else if(q.rkt){
       ctx.fillStyle = "rgba(255,"+Math.round(110+30*Math.sin(GS.now*6))+",60,.97)";
     }else if(q.spr){
@@ -95,7 +98,7 @@ export function draw(){
       ctx.fillStyle = fork ? (q.v?"rgba(255,177,75,.95)":"rgba(255,177,75,.6)")
                            : (q.v?"rgba(90,209,168,.9)":"rgba(120,136,170,.55)");
     }
-    var plain = !elev && !q.spr && !q.rkt && !q.rat && !q.dn && !q.spk && !q.frag;
+    var plain = !elev && !q.spr && !q.rkt && !q.shd && !q.rat && !q.dn && !q.spk && !q.frag;
     if(sk.paint && plain && q.v && !fork) paintTile(sk.paint,q,X,Y);   // the skin's own paint
     else { rr(X-P.platW/2,Y,P.platW,P.platH,4); ctx.fill(); }
     if(q.frag && q.hits!>=1){                       // crack across the tile
@@ -120,6 +123,13 @@ export function draw(){
         ctx.moveTo(bx+1,Y); ctx.lineTo(bx+sw/2,Y-sh); ctx.lineTo(bx+sw-1,Y);
         ctx.closePath(); ctx.fill();
       }
+    }
+    if(q.shd){                        // shield: a little crest
+      var sh2=P.platH*0.78, sw2=P.platH*0.62, sy2=Y+P.platH*0.5-sh2*0.45;
+      ctx.fillStyle="rgba(10,22,50,.8)";
+      ctx.beginPath(); ctx.moveTo(X-sw2*0.5,sy2); ctx.lineTo(X+sw2*0.5,sy2);
+      ctx.lineTo(X+sw2*0.5,sy2+sh2*0.45); ctx.quadraticCurveTo(X+sw2*0.45,sy2+sh2*0.8,X,sy2+sh2);
+      ctx.quadraticCurveTo(X-sw2*0.45,sy2+sh2*0.8,X-sw2*0.5,sy2+sh2*0.45); ctx.closePath(); ctx.fill();
     }
     if(q.rkt){                        // rocket: a soft pulsing glow and a little ship pointing up
       var gl=0.35+0.25*Math.sin(GS.now*6);
@@ -281,6 +291,10 @@ export function draw(){
   }
   var shake = GS.reject>0 ? Math.sin(GS.reject*90)*5 : 0;
   var X=sx(GS.pl.x)+shake, Y=sy(GS.pl.y);
+  if(Math.round(GS.pl.y/P.stepY)<=GS.shieldTo){   // shield: a soft bubble around the cube
+    ctx.strokeStyle="rgba(130,190,255,"+(0.45+0.2*Math.sin(GS.now*5))+")"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(X,Y-s*0.5,s*1.05,0,6.3); ctx.stroke();
+  }
 
   // skin trails: afterimages, stars or rainbow, laid down while airborne
   if(sk.trail){
@@ -315,10 +329,16 @@ export function draw(){
 
   $("hH")!.textContent=String(Math.max(0,Math.round(GS.pl.y/P.stepY)));
   $("hB")!.textContent=String(allBest());      // all-time best, live
-  var dz=danger(Math.max(0,Math.round(GS.pl.y/P.stepY)));
-  var hp=$("hP")!;
-  hp.textContent=Math.round(dz*100)+"%";
-  hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+  var row=Math.max(0,Math.round(GS.pl.y/P.stepY)), safeLeft=GS.shieldTo-row;
+  var hp=$("hP")!, safe=safeLeft>=0 && GS.state==="play";
+  if(safe!==hudSafe){ hudSafe=safe; $("hPl").textContent=t(safe ? "hud.safe" : "hud.danger"); }
+  if(safe){ hp.textContent="🛡 "+safeLeft; hp.style.color="#82beff"; }
+  else{
+    var dz=danger(row);
+    hp.textContent=Math.round(dz*100)+"%";
+    hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+  }
 }
+var hudSafe=false;                                // the danger chip shows the shield's rows while it lasts
 export function rr(x: number, y: number, w: number, h: number, r: number){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
   ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}

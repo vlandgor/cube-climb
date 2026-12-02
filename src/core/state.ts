@@ -38,6 +38,7 @@ export const GS = {
   reject: 0,
   ride: null as Ride | null,
   rocket: null as Rocket | null,
+  shieldTo: -1,                            // rows up to this one are calm (shield tile); -1 = none
   lastLift: null as Plat | null,
   taught: {} as Record<string, number>,    // mechanics this run has introduced
   runUnlocks: [] as string[],

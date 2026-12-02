@@ -5,6 +5,7 @@ const m: Messages = {
   "hud.height": "الارتفاع",
   "hud.best": "الأفضل",
   "hud.danger": "الخطر",
+  "hud.safe": "آمن",
   "pad.none": "فراغ",
   "menu.play": "العب",
   "menu.skins": "المظاهر",

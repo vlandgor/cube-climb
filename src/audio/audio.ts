@@ -101,6 +101,9 @@ const SFX: Record<string, (a?: any, b?: any) => void>={
                       noise(0.4,{f:3000,to:8000,q:4,vol:0.04,delay:0.1}); },
   revive: function(){ tone(330,0.5,{to:990,type:"triangle",vol:0.1,a:0.05}); noise(0.45,{f:2000,to:6000,q:3,vol:0.06});
                       [659,880,1319].forEach(function(f,i){ tone(f,0.3,{vol:0.06,delay:0.25+0.07*i}); }); },
+  // shield: a soft rising shimmer
+  shield: function(){ [392,523,659,784].forEach(function(f,i){ tone(f,0.35,{type:"triangle",vol:0.07,delay:0.05*i}); });
+                      noise(0.5,{f:2500,to:6000,q:4,vol:0.04}); },
   // rocket: a rising whoosh with a bright lift-off chord (no engine drone)
   rocket: function(){ noise(1.6,{f:400,to:3200,q:1.2,vol:0.16,a:0.05}); tone(220,0.5,{to:880,type:"triangle",vol:0.1});
                       [523,784,1047].forEach(function(f,i){ tone(f,0.3,{vol:0.05,delay:0.15+0.06*i}); }); },

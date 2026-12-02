@@ -5,6 +5,7 @@ const m: Messages = {
   "hud.height": "yükseklik",
   "hud.best": "rekor",
   "hud.danger": "tehlike",
+  "hud.safe": "güvenli",
   "pad.none": "boş",
   "menu.play": "Oyna",
   "menu.skins": "Görünümler",

@@ -11,6 +11,7 @@ export const en = {
   "hud.height": "height",
   "hud.best": "best",
   "hud.danger": "danger",
+  "hud.safe": "safe",
   "pad.none": "void",
 
   // main menu

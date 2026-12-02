@@ -8,6 +8,7 @@ import { spawnBurst } from "../render/burst";
 import { syncPad } from "../ui/pad";
 import { checkUnlocks } from "../ui/skins";
 import { waysUp } from "../world/grid";
+import { calmRows } from "../world/tiles";
 import type { Plat } from "../core/types";
 
 // ROCKET — a rare tile that blasts you rocketRows up the climb. you fly through
@@ -38,19 +39,6 @@ function pickLanding(gy: number, x: number){
   for(d=0; d<=8; d++){ q=rowPlat(gy-d,x); if(q) return q; }
   return null;
 }
-// a calm stretch around the landing: hazards turn into plain tiles with a little pop
-function clearAround(t: Plat){
-  for(var i=0;i<GS.plats.length;i++){
-    var q=GS.plats[i];
-    if(Math.abs(q.gy-t.gy)>P.rocketSafe || q.stops) continue;    // built lifts stay: they're shafts
-    if(!(q.frag || q.spk || q.dn || q.rat || q.eseed)) continue;
-    if(q.frag){ q.frag=0; q.hits=0; q.fuse=undefined; var f=GS.fuses.indexOf(q); if(f>=0) GS.fuses.splice(f,1); }
-    q.spk=0; q.dn=0; q.rat=0;
-    if(q.eseed){ q.eseed=0; q.ec=false; }
-    GS.puffs.push({x:q.x,y:q.y,r:0,life:0.32,col:"255,170,90"});
-  }
-}
-
 export function launchRocket(q: Plat){
   q.rkt=0;                                       // spent: a normal tile from now on
   GS.rocket={t:0, dur:P.rocketMs/1000, y0:q.y, gy0:q.gy, x:q.x, tgt:null, lockT:0, xLock:0, pt:0};
@@ -67,7 +55,7 @@ export function flyRocket(dt: number){
   var planned=R.y0+P.rocketRows*P.stepY, endY=planned;
   if(!R.tgt && R.t>=0.5){                      // halfway up: choose where to come down
     R.tgt=pickLanding(R.gy0+P.rocketRows, R.x);
-    if(R.tgt) clearAround(R.tgt);
+    if(R.tgt) calmRows(R.tgt.gy-P.rocketSafe, R.tgt.gy+P.rocketSafe);
     R.lockT=R.t; R.xLock=R.x;
   }
   if(R.tgt){                                    // glide onto it

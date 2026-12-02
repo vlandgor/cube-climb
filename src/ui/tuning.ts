@@ -55,7 +55,7 @@ bind("pElev","elev");
 bind("pElevC","elevChance","oElevC",function(v){return Math.round(v*100)+"%";});
 bind("pElevD","elevMs","oElevD",function(v){return v+"ms";});
 bind("pElevK","elevCool","oElevK",function(v){return v+"ms";});
-bind("pSpr","spring"); bind("pRat","ratchet"); bind("pRkt","rocket");
+bind("pSpr","spring"); bind("pRat","ratchet"); bind("pRkt","rocket"); bind("pShd","shield");
 bind("pSprC","springChance","oSprC",function(v){return Math.round(v*100)+"%";});
 bind("pRatC","ratchetChance","oRatC",function(v){return Math.round(v*100)+"%";});
 bind("pDn","downOnly");

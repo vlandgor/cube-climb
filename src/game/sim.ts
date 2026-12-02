@@ -14,7 +14,7 @@ import { syncPad } from "../ui/pad";
 import { checkUnlocks } from "../ui/skins";
 import { grow } from "../world/generate";
 import { DIAG, deathY, neighbour } from "../world/grid";
-import { breakPlat, parkLift, touchFragile, tryRide } from "../world/tiles";
+import { breakPlat, parkLift, raiseShield, touchFragile, tryRide } from "../world/tiles";
 
 // SIMULATION — one fixed step of the world: physics, landings, hazards, creatures, death.
 export function step(dt: number){
@@ -102,6 +102,7 @@ export function step(dt: number){
         GS.pl.gapTo=null;
         GS.pl.djLeft = P.dj ? P.djMax : 0;
         touchFragile(q);
+        if(q.shd && P.shield) raiseShield(q);
         if(q.rkt && P.rocket){ launchRocket(q); break; }  // a rocket outranks everything, buffered taps included
         tryRide(q);                       // an elevator always rides; it outranks a buffered tap
         if(!riding() && GS.buf){

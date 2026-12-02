@@ -7,6 +7,7 @@ export const P={
   elev:true, elevMs:420, elevMin:5, elevMax:16, elevCool:1600,
   spring:true, ratchet:true, downOnly:true,
   rocket:true, rocketRows:50, rocketMs:2600, rocketSafe:6,   // flight length, duration, cleared rows
+  shield:true, shieldRows:25,                                 // calm stretch after a shield tile
   spikes:true, spikeLinger:600,
   gaps:true,                       // tiles missing from the stairs: air-jump across
   crit:true, critGap:9000, critSit:1400,
@@ -26,6 +27,7 @@ export const P={
   elevStart:85,  elevFull:300,  elevChance:0.02,   elevPeak:0.035,
   foeStart:100,  foeFull:350,   foeChance:0.15,    foeMax:0.5,       // per eligible turn
   rktStart:120,  rktFull:400,   rocketChance:0.002,rocketMax:0.004,  // reward: rare, no lesson
+  shdStart:60,   shdFull:300,   shieldChance:0.008,shieldMax:0.012,  // reward: the next rows are calm
   pace:1,          // scales every unlock/peak height: <1 faster onboarding, >1 slower
   teach:true,      // guarantee each mechanic's first appearance right at its unlock
   waves:true, waveAmp:0.45, wavePeriod:70, waveFrom:80,   // calm stretches between hard ones
