@@ -27,6 +27,7 @@ let shownBest=-1;                       // the best the menu last showed
 
 /** a light tick on phones that allow it (Android; iOS ignores it) */
 export function haptic(ms?: number){
+  if(save.vib===0) return;                         // switched off in Settings
   try{ if(navigator.vibrate) navigator.vibrate(ms||8); }catch(e){}
 }
 

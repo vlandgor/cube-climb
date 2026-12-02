@@ -11,6 +11,7 @@ import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
 import { feelRevive, resetFeel } from "../render/feel";
 import { onMenuShown } from "../ui/menuFx";
+import { IS_DEV } from "../platform/dev";
 import { startTutorial, tutOff } from "./tutorial";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { bankSteps } from "../ui/skins";
@@ -120,10 +121,17 @@ export function pauseRun(){
 export function resumeRun(){ if(GS.state!=="paused") return; GS.state="play"; show(null); }
 
 export function openHow(back: string){ startTutorial(back); }
+// the tuning panel switch is a developer tool: Cube Climb Dev shows it; elsewhere a long
+// press on the version number reveals it for this session
+let tuneShown=false;
+export function revealTuning(){ tuneShown=true; $("rowTune").style.display=""; }
 export function openSettings(){
   $<HTMLInputElement>("optTune").checked=!!save.tuning;
   $<HTMLInputElement>("optSfx").checked=sfxOn(); $<HTMLInputElement>("optMus").checked=musOn();
-  $("setBest").textContent = save.best ? t("set.bestSteps",{n:save.best}) : t("set.bestNone");
+  $("setBest").textContent = save.best ? t("set.bestSteps",{n:save.best})+" · "+t("set.undo") : t("set.bestNone");
+  $<HTMLInputElement>("optVib").checked = save.vib!==0;
+  $("rowTune").style.display = (IS_DEV || tuneShown || save.tuning) ? "" : "none";
+  $("appVersion").textContent = "Cube Climb v"+__APP_VERSION__;
   $("bResetBest").textContent=t("set.reset"); $("bResetBest").classList.remove("arm");
   // language picker: "device language" first, then every language in its own name
   var sel=$<HTMLSelectElement>("optLang");

@@ -1,6 +1,6 @@
 import { GS } from "../core/state";
 import { AU, sfx } from "../audio/audio";
-import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, startRun } from "../game/run";
+import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, revealTuning, startRun } from "../game/run";
 import { adMob, onReviveTap } from "../platform/ads";
 import { resize } from "../render/canvas";
 import { save, writeSave } from "../storage/save";
@@ -27,6 +27,10 @@ export function initMenus(){
   $("optTune").addEventListener("change",function(this: HTMLInputElement){ save.tuning=this.checked?1:0; writeSave(); applyTuning(); });
   $("optSfx").addEventListener("change",function(this: HTMLInputElement){ save.sfx=this.checked?1:0; writeSave(); sfx("click"); });
   $("optMus").addEventListener("change",function(this: HTMLInputElement){ save.music=this.checked?1:0; writeSave(); });
+  $("optVib").addEventListener("change",function(this: HTMLInputElement){ save.vib=this.checked?1:0; writeSave(); haptic(12); });
+  var pressT: ReturnType<typeof setTimeout> | null=null;      // long press on the version: the tuning switch
+  $("appVersion").addEventListener("pointerdown",function(){ pressT=setTimeout(function(){ revealTuning(); haptic(20); sfx("click"); }, 900); });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ $("appVersion").addEventListener(ev,function(){ if(pressT) clearTimeout(pressT); }); });
   $("optLang").addEventListener("change",function(this: HTMLSelectElement){
     if(this.value) save.lang=this.value; else delete save.lang;      // "" = follow the device
     writeSave(); sfx("click");

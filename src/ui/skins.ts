@@ -65,6 +65,11 @@ export function openSkins(){
     sub.textContent = s===cur ? t("skins.selected") : earned ? t("skins.wear")
       : goalText(s) + (open && IS_DEV ? " (dev)" : "");
     b.appendChild(sub);
+    if(!earned){                                 // how far along the goal is
+      var bar=document.createElement("div"); bar.className="prog";
+      var fill=document.createElement("i"); fill.style.width=Math.round(100*Math.min(1,shown(s)/s.req))+"%";
+      bar.appendChild(fill); b.appendChild(bar);
+    }
     b.addEventListener("click",function(e){ e.preventDefault(); if(!open){ sfx("reject"); return; }
       save.skin=s.id; writeSave(); sfx("click"); openSkins(); });
     grid.appendChild(b);
@@ -72,8 +77,11 @@ export function openSkins(){
   $("skinsInfo").innerHTML=t("skins.count",{n:n, total:SKINS.length});
   show("sSkins");
 }
+// progress as the skins screen shows it: a height goal counts your best ever, since any run can reach it
+function shown(s: Skin){ return s.goal ? progress(s) : Math.max(save.best||0, GS.best||0); }
 function goalText(s: Skin){
-  if(!s.goal) return t("skins.reach",{n:s.req});
-  return t(("skins.goal."+s.goal) as Key) + " " + Math.min(progress(s),s.req) + "/" + s.req;
+  var n=Math.min(shown(s),s.req) + "/" + s.req;
+  if(!s.goal) return t("skins.reach",{n:s.req});          // the bar shows how close your best is
+  return t(("skins.goal."+s.goal) as Key) + " " + n;
 }
 // the menu's logo lives in ui/menuFx.ts
