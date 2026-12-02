@@ -5,17 +5,22 @@ import { $ } from "../ui/dom";
 import { IS_DEV } from "./dev";
 
 // ---------------------------------------------------------------------------
-// ADS — a rewarded ad on the Revive button, inside the Android/iOS app only. in a
-// browser there is no ad and revive stays free. tapping Revive is the opt-in AdMob
-// requires for rewarded ads.
+// ADS — a short, skippable ad on the Revive button, inside the Android/iOS app only.
+// in a browser there is no ad and revive stays free.
+//
+// this is an INTERSTITIAL unit, not a rewarded one: rewarded ads run 15-30s and can't be
+// skipped, so players forgot what they were doing. the interstitial unit is set to
+// image/text only in AdMob (video off), so the ad can be closed after a few seconds.
+// tapping Revive is the opt-in; closing the ad in any way revives you.
 // ---------------------------------------------------------------------------
 export const ADS={
-  // Cube Climb's "Revive" rewarded unit (AdMob -> Apps -> Cube Climb -> Ad units).
-  // the dev channel (Cube Climb Dev) always uses Google's test unit, so you never tap
-  // your own live ads.
-  rewardedId: IS_DEV ? "ca-app-pub-3940256099942544/5224354917" : "ca-app-pub-8265696902451604/5048484873",
+  // Cube Climb's "Revive" interstitial unit (AdMob -> Apps -> Cube Climb -> Ad units),
+  // created with video ads turned off. empty = no ad yet, revive stays free.
+  // the dev channel (Cube Climb Dev) always uses Google's test interstitial, so you never
+  // tap your own live ads.
+  adUnitId: IS_DEV ? "ca-app-pub-3940256099942544/1033173712" : "",
   testing: IS_DEV,
-  ready:false, loading:false, showing:false, earned:false, canRequest:false,
+  ready:false, loading:false, showing:false, canRequest:false,
   privacyRequired:false, left:0
 };
 export function adMob(){
@@ -25,20 +30,17 @@ export function adMob(){
 }
 export function adsPreload(){
   var A=adMob();
-  if(!A || !ADS.canRequest || ADS.ready || ADS.loading) return;
+  if(!A || !ADS.adUnitId || !ADS.canRequest || ADS.ready || ADS.loading) return;
   ADS.loading=true;
-  A.prepareRewardVideoAd({adId:ADS.rewardedId, isTesting:ADS.testing})
+  A.prepareInterstitial({adId:ADS.adUnitId, isTesting:ADS.testing})
     .then(function(){ ADS.ready=true; })
     .catch(function(){ ADS.ready=false; })          // no fill / offline: revive stays free
     .then(function(){ ADS.loading=false; });
 }
 export function adsInit(){
   var A=adMob(); if(!A) return;
-  A.addListener("onRewardedVideoAdReward", function(){ ADS.earned=true; });
-  A.addListener("onRewardedVideoAdDismissed", function(){
-    setTimeout(adFinished, 250);                     // the reward event can arrive just after
-  });
-  A.addListener("onRewardedVideoAdFailedToShow", function(){ ADS.earned=true; adFinished(); });
+  A.addListener("interstitialAdDismissed", function(){ adFinished(); });
+  A.addListener("interstitialAdFailedToShow", function(){ adFinished(); });
   A.initialize({})
     .then(function(){ return A!.requestConsentInfo(); })
     .then(function(info: ConsentInfo){                // GDPR / regional consent, first launch
@@ -58,16 +60,16 @@ export function onReviveTap(){
   if(!GS.offerOn || ADS.showing) return;
   var A=adMob();
   if(!A || !ADS.ready){ doRevive(); adsPreload(); return; }
-  ADS.showing=true; ADS.earned=false; ADS.ready=false;
+  ADS.showing=true; ADS.ready=false;
   ADS.left=Math.max(0, GS.offerUntil-GS.now);             // the revive timer freezes during the ad
   if(AU.ctx) AU.ctx.suspend();
-  A.showRewardVideoAd().then(function(){ ADS.earned=true; }).catch(function(){});
+  A.showInterstitial().catch(function(){ adFinished(); });
 }
+// the ad is gone (closed, skipped or failed): revive straight away
 function adFinished(){
   if(!ADS.showing) return;
   ADS.showing=false;
   if(AU.ctx) AU.ctx.resume();
-  if(ADS.earned) doRevive();
-  else if(GS.offerOn) GS.offerUntil = GS.now + Math.max(ADS.left, 2);   // closed early: decide again
+  doRevive();
   adsPreload();                                      // ready for the next run
 }

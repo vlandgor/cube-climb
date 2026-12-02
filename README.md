@@ -33,7 +33,7 @@ On a desktop, the keys are Q ↖ · E ↗ · A ↙ · D ↘, Esc pauses, and R r
 | `src/render/` | Canvas setup, camera, skins, drawing a frame. |
 | `src/ui/` | Menus, pad buttons, skins screen, tuning panel, styles. |
 | `src/audio/` | Synthesised sound effects and music. |
-| `src/platform/` | Capacitor glue: AdMob rewarded ads, the Android back button, app pause/resume, the dev channel. |
+| `src/platform/` | Capacitor glue: AdMob revive ads (short, skippable interstitials), the Android back button, app pause/resume, the dev channel. |
 | `src/storage/` | The save (best height, skins, settings) in localStorage. |
 | `docs/` | Design documents. `game-design-v0.2.md` predates most features and is due an update. |
 
@@ -80,7 +80,7 @@ confused with it. Instead of the bundled game it loads the newest build from
   never mid-run.
 - The main menu shows `DEV · <commit>`, so you can see which build is running.
 - Test ads only: Google's sample AdMob app ID (`android/app/src/dev/res/values/strings.xml`)
-  and test rewarded unit (`ADS.rewardedId` picks it when `VITE_CHANNEL=dev`).
+  and test interstitial unit (`ADS.adUnitId` picks it when `VITE_CHANNEL=dev`).
 - Offline, it shows a small "Retry" page instead of the game.
 - Its saves are separate from the real app's.
 
@@ -134,10 +134,17 @@ Builds are named after the game and version: `cube-climb-<version>-<code>-releas
 
 ## Ads
 
-The Revive button shows an AdMob **rewarded ad** inside the app (plugin
-`@capacitor-community/admob`). Tapping Revive is the opt-in. The revive timer freezes
-while the ad plays. Closing it early returns you to the revive screen. If no ad is
-available, the revive is free. In a browser there are no ads.
+The Revive button shows a short, skippable AdMob **interstitial** inside the app (plugin
+`@capacitor-community/admob`), not a rewarded ad: rewarded ads run 15–30 seconds and can't
+be skipped, and players forgot what they were doing. Tapping Revive is the opt-in. The
+revive timer freezes while the ad shows, and closing the ad in any way revives you. If no
+ad is available, the revive is free. In a browser there are no ads.
+
+Create the revive unit in AdMob → Apps → Cube Climb → Ad units → **Interstitial**, and
+under its ad type settings **turn video off** (image and text only). That keeps the ads
+short and closeable after a few seconds; with video on, some ads make you wait about 5
+seconds or more before the skip button. Put its ID in `ADS.adUnitId`. Until it's set,
+release builds show no ad and revive is free.
 
 On first launch the app asks for ad consent where the law requires it (Google's UMP), and
 Settings then shows **Ad privacy choices**.
@@ -147,7 +154,7 @@ The build uses Cube Climb's own AdMob IDs:
 | Where | What |
 |---|---|
 | `android/app/src/main/res/values/strings.xml` → `admob_app_id` | AdMob **app** ID `ca-app-pub-8265696902451604~7998740981` |
-| `src/platform/ads.ts` → `ADS.rewardedId` | **Revive** rewarded unit `ca-app-pub-8265696902451604/5048484873` |
+| `src/platform/ads.ts` → `ADS.adUnitId` | **Revive** interstitial unit (video off) — *to be created* |
 
 **Never tap live ads on your own builds**: AdMob treats it as invalid traffic. Test on
 **Cube Climb Dev**, which always uses Google's test ads, or register your phones as test
@@ -155,9 +162,6 @@ devices (AdMob → Settings → Test devices).
 
 Every build reports which kind it contains ("TEST ads" or "real ad unit") in the
 run's APK check.
-
-In AdMob → Apps → this app → App settings, turn **high-engagement ads off**. With it
-on, rewarded ads can run up to 60 seconds before the reward; off, the cap is 30.
 
 ## Tuning
 

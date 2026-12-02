@@ -13,8 +13,8 @@ interface AdMobBridge {
   requestConsentInfo(): Promise<ConsentInfo>;
   showConsentForm(): Promise<ConsentInfo>;
   showPrivacyOptionsForm(): Promise<void>;
-  prepareRewardVideoAd(opts: { adId: string; isTesting: boolean }): Promise<unknown>;
-  showRewardVideoAd(): Promise<unknown>;
+  prepareInterstitial(opts: { adId: string; isTesting: boolean }): Promise<unknown>;
+  showInterstitial(): Promise<unknown>;
   addListener(event: string, fn: (...args: unknown[]) => void): unknown;
 }
 
