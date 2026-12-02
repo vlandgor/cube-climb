@@ -87,8 +87,8 @@ jobs:
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "com.google.android.gms.ads.APPLICATION_ID" \
             || { echo "::error title=APK check::AdMob APPLICATION_ID is missing from the manifest"; exit 1; }
           unzip -l "$APK" | grep -q "assets/public/assets/index-.*\.js" || { echo "::error title=APK check::The game bundle is missing from the APK"; exit 1; }
-          ADS=$(unzip -p "$APK" 'assets/public/assets/*.js' | grep -o 'rewardedId: *"[^"]*"' | grep -o 'ca-app-pub-[^"]*')
-          case "$ADS" in ca-app-pub-3940256099942544/*) ADS="TEST ads";; *) ADS="real ad unit $ADS";; esac
+          ADS=$(unzip -p "$APK" 'assets/public/assets/*.js' | grep -o 'adUnitId: *"[^"]*"' | grep -o 'ca-app-pub-[^"]*' | head -1)
+          case "$ADS" in ca-app-pub-3940256099942544/*) ADS="TEST ads";; "") ADS="NO ad unit (revive is free)";; *) ADS="real ad unit $ADS";; esac
           echo "::notice title=APK check::$(basename "$APK"): $PKG $SDK, $ORIENT, game bundled, $ADS, $(du -h "$APK" | cut -f1)"
 
       - name: Upload debug APK
