@@ -188,12 +188,13 @@
   <div id="ui">
     <!-- main menu -->
     <section class="screen" id="sMenu">
-      <canvas id="logoCv" width="240" height="208"></canvas>
-      <div class="title" style="margin-top:2px">Cube<br>Climb</div>
+      <canvas id="menuBg" aria-hidden="true"></canvas>
+      <canvas id="logoCv" width="240" height="260" aria-label="Cube"></canvas>
+      <div class="title" id="menuTitle" style="margin-top:2px"><span class="w1">Cube</span><br><span class="w2">Climb</span></div>
       <div class="bestline" id="menuBest"></div>
       <div class="stack">
         <button class="btn big" id="bPlay" data-i18n="menu.play">Play</button>
-        <button class="ghost" id="bSkins" data-i18n="menu.skins">Skins</button>
+        <button class="ghost" id="bSkins"><span data-i18n="menu.skins">Skins</span><i class="newdot" id="skinsDot" aria-hidden="true"></i></button>
         <button class="ghost" id="bHow" data-i18n="menu.how">How to play</button>
         <button class="ghost" id="bSet" data-i18n="menu.settings">Settings</button>
       </div>

@@ -100,4 +100,5 @@ export interface Save {
   djDone?: number;
   lang?: string;        // chosen language code; absent = follow the device
   stats?: Record<string, number>;   // lifetime counters for skin goals: frag, bats, rockets, steps
+  seen?: Record<string, number>;    // unlocked skins already looked at in the skins screen (the menu's "new" dot)
 }

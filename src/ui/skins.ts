@@ -7,6 +7,7 @@ import { save, writeSave } from "../storage/save";
 import { $, show } from "./dom";
 import { t } from "../i18n";
 import type { Key } from "../i18n/format";
+import { markSkinsSeen } from "./menuFx";
 
 // SKINS UI — unlock toasts, the skins grid and the animated menu logo.
 function skinName(id: string){ return t(("skin."+id) as Key); }
@@ -42,6 +43,7 @@ export function checkUnlocks(){
   }
 }
 export function openSkins(){
+  markSkinsSeen(); writeSave();                  // the menu's "new" dot is answered
   var grid=$("skinGrid"), n=0, cur=curSkin();
   grid.innerHTML="";
   SKINS.forEach(function(s){
@@ -74,14 +76,4 @@ function goalText(s: Skin){
   if(!s.goal) return t("skins.reach",{n:s.req});
   return t(("skins.goal."+s.goal) as Key) + " " + Math.min(progress(s),s.req) + "/" + s.req;
 }
-// the menu's logo is the cube you're wearing, bobbing over a landing tile
-export function drawLogo(){
-  var cv=$<HTMLCanvasElement>("logoCv"); if(!cv || !cv.getContext) return;
-  var c=cv.getContext("2d"); if(!c) return;
-  c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,120,104);
-  var t=GS.now, b=Math.abs(Math.sin(t*2.1)), y=78-b*26, sq=Math.max(0,1-b*5)*0.25;
-  var w=40*(1+sq), h=40*(1-sq);
-  c.fillStyle="rgba(90,209,168,.9)"; rrc(c,30,82,60,10,5); c.fill();
-  c.fillStyle="rgba(0,0,0,"+(0.28-b*0.15)+")"; c.beginPath(); c.ellipse(60,82,22-b*8,3,0,0,6.3); c.fill();
-  paintCube(c,curSkin().id,60,y+2,w,h,t,0);
-}
+// the menu's logo lives in ui/menuFx.ts

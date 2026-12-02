@@ -10,6 +10,7 @@ import { $, show } from "../ui/dom";
 import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
 import { feelRevive, resetFeel } from "../render/feel";
+import { onMenuShown } from "../ui/menuFx";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { bankSteps } from "../ui/skins";
 import { grow, newTip } from "../world/generate";
@@ -39,8 +40,8 @@ export function reset(){
 }
 export function goMenu(){
   reset(); GS.state="menu";
-  $("menuBest").innerHTML = save.best ? t("menu.best",{n:save.best}) : t("menu.first");
-  show("sMenu");
+  $("menuBest").innerHTML = save.best ? '<span class="star" aria-hidden="true">★</span> '+t("menu.best",{n:save.best}) : t("menu.first");
+  show("sMenu"); onMenuShown();
 }
 export function startRun(){
   if(!save.seenHow){ GS.howReturn="play"; show("sHow"); return; }   // first ever run: controls first

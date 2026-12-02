@@ -44,6 +44,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- a light tick on menu taps (navigator.vibrate) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- screenOrientation="portrait" makes Play assume portrait is a required hardware feature,
          which hides the app from devices that don't report it (some tablets, Chromebooks, PCs, XR).

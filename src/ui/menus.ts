@@ -7,6 +7,7 @@ import { save, writeSave } from "../storage/save";
 import { $ } from "./dom";
 import { detect, setLocale, t } from "../i18n";
 import { openSkins } from "./skins";
+import { haptic, hopLogo, leaveMenu } from "./menuFx";
 
 // MENUS — button wiring for every screen, settings toggles, and pausing when hidden.
 export function initMenus(){
@@ -15,8 +16,9 @@ export function initMenus(){
   });
 
   // menu wiring
-  function tap(id: string, fn: () => void){ $(id).addEventListener("click",function(e){ e.preventDefault(); sfx("click"); fn(); }); }
-  tap("bPlay", startRun);
+  function tap(id: string, fn: () => void){ $(id).addEventListener("click",function(e){ e.preventDefault(); sfx("click"); haptic(); fn(); }); }
+  tap("bPlay", function(){ leaveMenu(startRun); });      // the cube jumps into the game
+  $("logoCv").addEventListener("pointerdown", function(e){ e.preventDefault(); hopLogo(); });
   tap("bHow", function(){ openHow("menu"); });
   tap("bSkins", openSkins);
   tap("bSkinsBack", goMenu);

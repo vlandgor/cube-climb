@@ -14,7 +14,7 @@ import { frozen, updateFeel } from "./render/feel";
 import { $ } from "./ui/dom";
 import { initMenus } from "./ui/menus";
 import { initPad, syncPad } from "./ui/pad";
-import { drawLogo } from "./ui/skins";
+import { drawLogo } from "./ui/menuFx";
 import { initTuning } from "./ui/tuning";
 import { save } from "./storage/save";
 import { detect, setLocale } from "./i18n";
