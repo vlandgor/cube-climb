@@ -216,6 +216,7 @@ function place(p: Plat, kind: string){
 
 export function grow(){
   while(GS.clearQ.length) clearShaft(GS.clearQ.pop()!);
+  if(GS.tut>=0) return;                         // the tutorial's levels are built by hand
   var guard=0;
   while(guard++<800){
     var t=null;

@@ -12,6 +12,7 @@ import { curSkin } from "../render/skins";
 import { spawnBurst } from "../render/burst";
 import { feelDie, feelLand, noteAir } from "../render/feel";
 import { flashBtn } from "../ui/pad";
+import { tutFell } from "./tutorial";
 import { save, writeSave } from "../storage/save";
 import { syncPad } from "../ui/pad";
 import { checkUnlocks } from "../ui/skins";
@@ -146,7 +147,7 @@ export function step(dt: number){
     }
   }
   grow();
-  if(GS.pl.y < deathY()) die();
+  if(GS.pl.y < deathY()){ if(GS.tut>=0) tutFell(); else die(); }
 }
 
 export function die(reason?: string){

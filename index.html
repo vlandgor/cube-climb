@@ -19,6 +19,14 @@
     <button class="hbtn" id="gear" aria-label="Tuning">⚙</button>
     <button class="hbtn" id="pauseBtn" aria-label="Pause">❚❚</button>
     <div id="toast" dir="auto"></div>
+    <!-- the tutorial's task panel (game/tutorial.ts): the practice run plays underneath -->
+    <div id="tut" dir="auto">
+      <div class="tutTop"><span id="tutStep"></span><span id="tutDots" aria-hidden="true"></span>
+        <button id="tutClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tutTitle"><span id="tutTitle"></span><span id="tutDone" class="tutDone"></span></div>
+      <div class="tutTask" id="tutTask"></div>
+      <div class="tutNav"><button class="ghost" id="tutPrev" data-i18n="common.back">Back</button><button class="btn" id="tutNext">Next</button></div>
+    </div>
   </div>
   <div id="pads">
     <div class="pad" id="pad4">
@@ -200,19 +208,6 @@
       </div>
     </section>
 
-    <!-- how to play: controls only. tiles and creatures teach themselves on the way up -->
-    <section class="screen" id="sHow">
-      <h2 data-i18n="how.title">How to play</h2>
-      <div class="howgrid">
-        <div class="key">↖ ↗</div><div data-i18n="how.climb">Climb a step up-left or up-right</div>
-        <div class="key">↙ ↘</div><div data-i18n="how.drop">Drop a step down-left or down-right</div>
-        <div class="key">↗ ↗</div><div data-i18n="how.air"><b>Tap again mid-air</b> to air jump one more step. Use it to skip gaps and dangers</div>
-        <div class="key">↖</div><div data-i18n="how.back">Up, away from the stairs, hops you <b>back two steps</b> down</div>
-        <div class="key red">- - -</div><div data-i18n="how.fall">Falling is fine. Falling <b>past the red line</b> ends the run</div>
-      </div>
-      <div class="hint" data-i18n="how.hint">New tiles and creatures appear as you climb. Each one shows up on its own first, so you can learn it.</div>
-      <div class="stack"><button class="btn big" id="bHowOk" data-i18n="how.ok">Got it</button></div>
-    </section>
 
     <!-- settings -->
     <section class="screen" id="sSet">

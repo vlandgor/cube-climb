@@ -22,15 +22,22 @@ export const en = {
   "menu.best": { one: "Best <b>{n}</b> step", other: "Best <b>{n}</b> steps" },
   "menu.first": "Climb as high as you can",
 
-  // how to play
-  "how.title": "How to play",
-  "how.climb": "Climb a step up-left or up-right",
-  "how.drop": "Drop a step down-left or down-right",
-  "how.air": "<b>Tap again mid-air</b> to air jump one more step. Use it to skip gaps and dangers",
-  "how.back": "Up, away from the stairs, hops you <b>back two steps</b> down",
-  "how.fall": "Falling is fine. Falling <b>past the red line</b> ends the run",
-  "how.hint": "New tiles and creatures appear as you climb. Each one shows up on its own first, so you can learn it.",
-  "how.ok": "Got it",
+  // the interactive tutorial (How to play)
+  "tut.step": "Step {n} of {total}",
+  "tut.climb": "Climb",
+  "tut.climbTask": "Climb up to the glowing tile",
+  "tut.drop": "Drop",
+  "tut.dropTask": "Drop back down to the glowing tile",
+  "tut.air": "Air jump",
+  "tut.airTask": "Jump into the gap, then <b>tap again mid-air</b> to clear it",
+  "tut.back": "Back-hop",
+  "tut.backTask": "Press up, <b>away from the stairs</b>, to hop two steps back down",
+  "tut.fall": "Falling",
+  "tut.fallTask": "Step onto the cracked tile. Falling is fine: only falling <b>past the red line</b> ends a run",
+  "tut.done": "Nice!",
+  "tut.next": "Next",
+  "tut.close": "Close",
+  "tut.tap": "TAP {a}",
 
   // settings
   "set.title": "Settings",

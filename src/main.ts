@@ -16,6 +16,7 @@ import { initMenus } from "./ui/menus";
 import { initPad, syncPad } from "./ui/pad";
 import { drawLogo } from "./ui/menuFx";
 import { initTuning } from "./ui/tuning";
+import { initTutorial, updateTutorial } from "./game/tutorial";
 import { save } from "./storage/save";
 import { detect, setLocale } from "./i18n";
 
@@ -36,12 +37,13 @@ function loop(ts: number){
   if(!frozen()) acc+=raw*P.speed;                   // hit-stop: the world holds for a few frames
   var n=0;
   while(acc>1/240 && n++<120){ step(1/240); acc-=1/240; }
+  updateTutorial();
   draw();
   if(GS.state==="menu") drawLogo();
   requestAnimationFrame(loop);
 }
 
-initAudio(); initCanvas(); initPad(); initKeyboard(); initMenus(); initNative(); initTuning(); initDev();
+initAudio(); initCanvas(); initPad(); initKeyboard(); initMenus(); initTutorial(); initNative(); initTuning(); initDev();
 resize(); applyTuning();
 // the language decides every menu string, so it is loaded before the first screen shows
 setLocale(save.lang||detect()).then(function(){

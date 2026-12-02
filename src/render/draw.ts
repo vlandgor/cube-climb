@@ -2,6 +2,7 @@ import { GS, riding } from "../core/state";
 import { $ } from "../ui/dom";
 import { P } from "../config/params";
 import { djHint, drawHint, ghostAt } from "../game/airLesson";
+import { drawTutorial, tutCam, tutHint } from "../game/tutorial";
 import { avail, held, resolve, targetOf } from "../game/movement";
 import { zoom } from "./camera";
 import { ctx } from "./canvas";
@@ -40,6 +41,7 @@ export function draw(){
   else if(dx>halfW) tgtX=GS.pl.x-halfW;
   else if(dx<-halfW) tgtX=GS.pl.x+halfW;
 
+  var tc=tutCam(); if(tc){ tgtX=tc.x; tgtY=tc.y; }  // the tutorial frames each little level whole
   var k = 1-Math.pow(1-P.camLerp, GS.fdt*60);       // damping, frame-rate independent
   GS.camY+=(tgtY-GS.camY)*k; GS.camX+=(tgtX-GS.camX)*k;
   var sx=function(x: number){return GS.W*0.5+(x-GS.camX);},
@@ -261,7 +263,8 @@ export function draw(){
   drawBursts(sx,sy);
 
   // the air-jump lesson: which button glows, and a ghost doing the move from your tile
-  var hint=djHint(), hb=hint?hint.btn:null;
+  drawTutorial(sx,sy);                           // the tutorial's goal ring
+  var hint=tutHint()||djHint(), hb=hint?hint.btn:null;
   if(hb!==GS.hintBtn){ GS.hintBtn=hb; syncPad(); }
   if(hint && !hint.air){
     if(ghostFrom!==hint.from){ ghostFrom=hint.from; ghostT0=GS.gt; }

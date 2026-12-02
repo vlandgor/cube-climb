@@ -1,6 +1,6 @@
 import { GS } from "../core/state";
 import { AU, sfx } from "../audio/audio";
-import { applyTuning, beginRun, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, startRun } from "../game/run";
+import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, startRun } from "../game/run";
 import { adMob, onReviveTap } from "../platform/ads";
 import { resize } from "../render/canvas";
 import { save, writeSave } from "../storage/save";
@@ -22,10 +22,6 @@ export function initMenus(){
   tap("bHow", function(){ openHow("menu"); });
   tap("bSkins", openSkins);
   tap("bSkinsBack", goMenu);
-  tap("bHowOk", function(){
-    save.seenHow=1; writeSave();
-    if(GS.howReturn==="play") beginRun(); else goMenu();
-  });
   tap("bSet", openSettings);
   tap("bSetBack", goMenu);
   $("optTune").addEventListener("change",function(this: HTMLInputElement){ save.tuning=this.checked?1:0; writeSave(); applyTuning(); });

@@ -11,6 +11,7 @@ import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
 import { feelRevive, resetFeel } from "../render/feel";
 import { onMenuShown } from "../ui/menuFx";
+import { startTutorial, tutOff } from "./tutorial";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { bankSteps } from "../ui/skins";
 import { grow, newTip } from "../world/generate";
@@ -39,16 +40,16 @@ export function reset(){
   resetFeel(save.best||0);                        // the record line marks the best from before this run
 }
 export function goMenu(){
-  reset(); GS.state="menu";
+  tutOff(); reset(); GS.state="menu";
   $("menuBest").innerHTML = save.best ? '<span class="star" aria-hidden="true">★</span> '+t("menu.best",{n:save.best}) : t("menu.first");
   show("sMenu"); onMenuShown();
 }
 export function startRun(){
-  if(!save.seenHow){ GS.howReturn="play"; show("sHow"); return; }   // first ever run: controls first
+  if(!save.seenHow){ startTutorial("play"); return; }   // first ever run: the practice run first
   beginRun();
 }
 export function beginRun(){
-  reset(); runPrevBest=save.best||0; GS.revivesLeft=P.reviveMax; GS.reviveGrace=0;
+  tutOff(); reset(); runPrevBest=save.best||0; GS.revivesLeft=P.reviveMax; GS.reviveGrace=0;
   GS.runUnlocks=[]; GS.trail=[];
   adsPreload();                          // have the revive ad ready before it's needed
   GS.state="play"; show(null);
@@ -111,14 +112,14 @@ export function endRun(){                            // the run is really over: 
   show("sOver"); if(isNew) sfx("best");
 }
 export function pauseRun(){
-  if(GS.state!=="play") return;
+  if(GS.state!=="play" || GS.tut>=0) return;        // the tutorial has its own close button
   GS.state="paused";
   $("pauseInfo").innerHTML=t("pause.info",{h:Math.max(0,Math.round(GS.pl.y/P.stepY)), b:allBest()});
   show("sPause");
 }
 export function resumeRun(){ if(GS.state!=="paused") return; GS.state="play"; show(null); }
 
-export function openHow(back: string){ GS.howReturn=back; show("sHow"); }
+export function openHow(back: string){ startTutorial(back); }
 export function openSettings(){
   $<HTMLInputElement>("optTune").checked=!!save.tuning;
   $<HTMLInputElement>("optSfx").checked=sfxOn(); $<HTMLInputElement>("optMus").checked=musOn();
