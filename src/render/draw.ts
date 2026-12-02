@@ -348,7 +348,6 @@ function drawDark(sx: (x: number) => number, sy: (y: number) => number, s: numbe
     ctx.fillRect(sx(x)-s*0.22,sy(y)-s*0.64,3,3); ctx.fillRect(sx(x)+s*0.12,sy(y)-s*0.64,3,3);
   };
   for(i=0;i<GS.foes.length;i++) eyes(GS.foes[i].x,GS.foes[i].y,"255,120,130");
-  for(i=0;i<BE.mirrors.length;i++) eyes(BE.mirrors[i].x,BE.mirrors[i].y,"200,170,255");
   for(i=0;i<BE.sleepers.length;i++) eyes(BE.sleepers[i].x,BE.sleepers[i].y,"160,230,170");
   for(i=0;i<BE.swoops.length;i++) if(BE.swoops[i].st==="warn"){       // its warning line too
     var wy=sy(BE.swoops[i].y)-s*0.75;
@@ -363,7 +362,7 @@ function drawDark(sx: (x: number) => number, sy: (y: number) => number, s: numbe
   }
 }
 
-// the new enemies. swooper: a dark bat; mirror: a violet cube with a glassy stripe;
+// the new enemies. swooper: a dark bat;
 // sleeper: a green cube with closed eyes and a "z", wide-eyed when awake.
 function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: number){
   for(var i=0;i<BE.swoops.length;i++){
@@ -383,20 +382,6 @@ function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: nu
     ctx.beginPath(); ctx.moveTo(X+fs*0.25,Y); ctx.lineTo(X+fs*1.1,Y-flap); ctx.lineTo(X+fs*0.7,Y+fs*0.15); ctx.lineTo(X+fs*0.4,Y+fs*0.05); ctx.fill();
     ctx.fillStyle="#5a3f80"; ctx.beginPath(); ctx.arc(X,Y,fs*0.38,0,6.3); ctx.fill();
     ctx.fillStyle="#ffdd66"; ctx.fillRect(X-fs*0.18,Y-fs*0.12,3,3); ctx.fillRect(X+fs*0.08,Y-fs*0.12,3,3);
-  }
-  for(i=0;i<BE.mirrors.length;i++){
-    var m=BE.mirrors[i], MX=sx(m.x), MY=sy(m.y);
-    if(m.st==="tele") ctx.globalAlpha=0.4+0.4*Math.sin(GS.gt*30);
-    ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(MX,MY+3,fs*0.5,3.5,0,0,6.3); ctx.fill();
-    ctx.fillStyle="#8a5cf0"; rr(MX-fs/2,MY-fs,fs,fs,5); ctx.fill();
-    ctx.save(); ctx.beginPath(); rr(MX-fs/2,MY-fs,fs,fs,5); ctx.clip();   // glassy stripe
-    ctx.fillStyle="rgba(255,255,255,.35)";
-    ctx.beginPath(); ctx.moveTo(MX-fs*0.1,MY-fs); ctx.lineTo(MX+fs*0.15,MY-fs); ctx.lineTo(MX-fs*0.3,MY); ctx.lineTo(MX-fs*0.55,MY); ctx.fill();
-    ctx.restore();
-    var lk=GS.pl.x<m.x ? 1 : -1;                         // it looks the OTHER way: a mirror
-    ctx.fillStyle="#f1e8ff";
-    ctx.fillRect(MX-fs*0.24+lk*2,MY-fs*0.62,4,4); ctx.fillRect(MX+fs*0.1+lk*2,MY-fs*0.62,4,4);
-    ctx.globalAlpha=1;
   }
   for(i=0;i<BE.sleepers.length;i++){
     var z=BE.sleepers[i], ZX=sx(z.x), ZY=sy(z.y), awake=z.st!=="sleep";

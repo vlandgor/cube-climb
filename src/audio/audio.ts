@@ -101,11 +101,9 @@ const SFX: Record<string, (a?: any, b?: any) => void>={
                       noise(0.4,{f:3000,to:8000,q:4,vol:0.04,delay:0.1}); },
   revive: function(){ tone(330,0.5,{to:990,type:"triangle",vol:0.1,a:0.05}); noise(0.45,{f:2000,to:6000,q:3,vol:0.06});
                       [659,880,1319].forEach(function(f,i){ tone(f,0.3,{vol:0.06,delay:0.25+0.07*i}); }); },
-  // enemies: the bat's warning chirps and dive, the mirror's pop and boing, the sleeper's wake-up
+  // enemies: the bat's warning chirps and dive, the sleeper's wake-up
   swoopWarn: function(){ [1800,2200,1800].forEach(function(f,i){ tone(f,0.05,{type:"triangle",vol:0.05,delay:0.09*i}); }); },
   swoop:  function(){ noise(0.45,{f:700,to:2600,q:3,vol:0.12}); tone(900,0.3,{to:400,type:"triangle",vol:0.04}); },
-  mirrorIn:function(){ tone(500,0.12,{to:900,type:"triangle",vol:0.07}); tone(900,0.12,{to:500,type:"triangle",vol:0.05,delay:0.1}); },
-  mirrorHop:function(){ tone(560,0.06,{to:380,type:"triangle",vol:0.05}); },
   sleeperWake:function(){ tone(300,0.12,{to:700,type:"sawtooth",vol:0.05}); tone(700,0.1,{to:1000,type:"square",vol:0.03,delay:0.12}); },
   lunge:  function(){ tone(200,0.18,{to:90,type:"square",vol:0.07}); noise(0.12,{type:"lowpass",f:800,vol:0.08}); },
   // shield: a soft rising shimmer

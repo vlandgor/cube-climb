@@ -4,43 +4,36 @@ import { P } from "../config/params";
 import { die } from "../game/sim";
 import { onScreen, zoom } from "../render/camera";
 import { sched } from "../world/difficulty";
-import { isHole, waysUp } from "../world/grid";
-import type { Intent, Plat } from "../core/types";
+import { waysUp } from "../world/grid";
+import type { Plat } from "../core/types";
 
 // ---------------------------------------------------------------------------
 // MORE ENEMIES, each a different kind of threat from the walker:
 //   SWOOPER  a bat. a dashed line flashes across a row, then it dives across it.
 //            timing: be in the air, or on another row, when it passes.
-//   MIRROR   a cube on a tile ahead that jumps the mirrored way every time you jump
-//            (you go left, it goes right). touching it ends the run: plan around it.
 //   SLEEPER  dozes on a branch above a fork. land next to it and it wakes, winds up,
 //            and lunges onto the tile you're on. keep moving and it can't catch you.
 // none of them appear during a shield's calm stretch or a rocket flight.
 // ---------------------------------------------------------------------------
 
 export interface Swoop { y: number; dir: number; x: number; st: "warn" | "fly"; t: number; }
-export interface Mirror { p: Plat; x: number; y: number; st: "tele" | "rest" | "air"; t: number;
-  ax0: number; ay0: number; ax1: number; ay1: number; at: number; left: number; }
 export interface Sleeper { p: Plat; x: number; y: number; st: "sleep" | "wake" | "air" | "rest"; t: number;
   ax0: number; ay0: number; ax1: number; ay1: number; at: number; }
 
 export const BE = {
   swoops: [] as Swoop[],
-  mirrors: [] as Mirror[],
   sleepers: [] as Sleeper[],
   swoopNext: 0,
-  mirrorNext: 0,
 };
-export function clearBeasts(){ BE.swoops=[]; BE.mirrors=[]; BE.sleepers=[]; }
-export function resetBeasts(){ clearBeasts(); BE.swoopNext=0; BE.mirrorNext=0; }
+export function clearBeasts(){ BE.swoops=[]; BE.sleepers=[]; }
+export function resetBeasts(){ clearBeasts(); BE.swoopNext=0; }
 
 const SZ=function(){ return Math.min(P.platW*0.5,26); };
 function calm(){ return !!GS.rocket || (GS.pl.p ? GS.pl.p.gy<=GS.shieldTo : false) || GS.gt<GS.reviveGrace; }
 function solid(q: Plat | undefined){ return !!q && GS.pmap[q.gx+","+q.gy]===q; }
 function plain(q: Plat){ return solid(q) && !q.eseed && !q.stops && !q.frag && !q.spk && !q.dn && !q.rat && !q.rkt && !q.shd && !q.spr; }
 function taken(q: Plat){
-  for(var i=0;i<BE.mirrors.length;i++) if(BE.mirrors[i].p===q) return true;
-  for(i=0;i<BE.sleepers.length;i++) if(BE.sleepers[i].p===q) return true;
+  for(var i=0;i<BE.sleepers.length;i++) if(BE.sleepers[i].p===q) return true;
   return false;
 }
 function touches(x: number, y: number, k?: number){
@@ -85,58 +78,6 @@ function updateSwoops(dt: number){
     if((w.dir>0 && w.x>GS.camX+half) || (w.dir<0 && w.x<GS.camX-half)){ BE.swoops.splice(i,1); continue; }
     // the bat flies at cube height above its row
     if(GS.state==="play" && !GS.rocket && touches(w.x, w.y+SZ()*0.25, 0.9)){ die("caught"); return; }
-  }
-}
-
-// ---- mirror ----------------------------------------------------------------
-function tryMirror(){
-  if(!P.mirror || !GS.pl.ground || !GS.pl.p || BE.mirrors.length || GS.gt<BE.mirrorNext) return;
-  var me=GS.pl.p;
-  if(me.gy<P.mirStart*P.pace) return;
-  BE.mirrorNext=GS.gt+P.mirGap/1000;
-  var c = lesson("mirror") ? 1 : sched(me.gy,P.mirStart,P.mirFull,P.mirChance,P.mirMax,1);
-  if(Math.random()>=c) return;
-  // a plain, visible tile 2-4 rows up (3 preferred), as close to straight above you as there is
-  var best: Plat | null=null, bestScore=1e9;
-  for(var i=0;i<GS.plats.length;i++){
-    var q=GS.plats[i], dy=q.gy-me.gy;
-    if(dy<2 || dy>4 || !plain(q) || taken(q) || !onScreen(q)) continue;
-    var score=Math.abs(q.gx-me.gx)+Math.abs(dy-3)*0.5;
-    if(score<bestScore){ best=q; bestScore=score; }
-  }
-  if(!best) return;
-  GS.taught.mirror=1;
-  BE.mirrors.push({p:best, x:best.x, y:best.y, st:"tele", t:0.7, ax0:0, ay0:0, ax1:0, ay1:0, at:0, left:P.mirJumps});
-  burst(best.x, best.y, "170,120,255");
-  sfx("mirrorIn");
-}
-// you jumped: every mirror jumps the mirrored way (same up/down, opposite side)
-export function mirrorsReact(it: Intent){
-  for(var i=0;i<BE.mirrors.length;i++){
-    var m=BE.mirrors[i];
-    if(m.st==="air") continue;
-    m.left--;
-    var gx=m.p.gx-it.dir, gy=m.p.gy+(it.up?1:-1), t=GS.pmap[gx+","+gy];
-    if(!t || !solid(t) || t.eseed || taken(t) || isHole(gx,gy)) continue;   // nowhere to go: it stays
-    m.p=t; m.st="air"; m.at=0; m.ax0=m.x; m.ay0=m.y; m.ax1=t.x; m.ay1=t.y;
-  }
-  if(BE.mirrors.length) sfx("mirrorHop");
-}
-function updateMirrors(dt: number){
-  for(var i=BE.mirrors.length-1;i>=0;i--){
-    var m=BE.mirrors[i], gone=false;
-    if(m.st==="tele"){ m.t-=dt; if(m.t<=0) m.st="rest"; }
-    else if(m.st==="air"){
-      m.at+=dt; var u=Math.min(1,m.at/0.22);
-      m.x=m.ax0+(m.ax1-m.ax0)*u; m.y=m.ay0+(m.ay1-m.ay0)*u+P.stepY*0.5*4*u*(1-u);
-      if(u>=1) m.st="rest";
-    }
-    if(m.st==="rest"){
-      if(!solid(m.p)) gone=true;                                   // its tile broke away
-      else if(m.left<=0 || (GS.pl.p && GS.pl.p.gy>=m.p.gy+3) || m.p.y<GS.pl.y-P.stepY*6) gone=true;
-    }
-    if(gone){ burst(m.x,m.y,"170,120,255"); sfx("poof"); BE.mirrors.splice(i,1); continue; }
-    if(m.st!=="tele" && GS.state==="play" && !GS.rocket && touches(m.x,m.y)){ die("caught"); return; }
   }
 }
 
@@ -190,14 +131,13 @@ function updateSleepers(dt: number){
 // ---- per step ----------------------------------------------------------------
 export function updateBeasts(dt: number){
   if(calm()){
-    if(BE.swoops.length || BE.mirrors.length) { BE.swoops=[]; BE.mirrors.forEach(function(m){ burst(m.x,m.y,"170,120,255"); }); BE.mirrors=[]; }
+    BE.swoops=[];
     if(GS.pl.p && GS.pl.p.gy<=GS.shieldTo && BE.sleepers.length){
       BE.sleepers.forEach(function(z){ burst(z.x,z.y,"120,200,140"); }); BE.sleepers=[];
     }
   }else{
-    trySwoop(); tryMirror(); trySleeper();
+    trySwoop(); trySleeper();
   }
   updateSwoops(dt); if(GS.state!=="play") return;
-  updateMirrors(dt); if(GS.state!=="play") return;
   updateSleepers(dt);
 }
