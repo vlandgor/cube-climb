@@ -162,21 +162,23 @@ function extend(t: Tip){
     // obstacles side by side, so every density stays beatable.
     var gy=p.gy, lesson=null, lessonAt=1e9;
     if(P.teach){
-      for(var li=0;li<LESSONS.length;li++){
-        var L=LESSONS[li], st=(P[L[1]] as number)*P.pace;
+      var lessons = P.teachRewards ? LESSONS.concat(REWARD_LESSONS) : LESSONS;
+      for(var li=0;li<lessons.length;li++){
+        var L=lessons[li], st=(P[L[1]] as number)*P.pace;
         if(!GS.taught[L[0]] && P[L[2]] && gy>=st && st<lessonAt){ lesson=L[0]; lessonAt=st; }
       }
     }
-    if(shielded(gy)){                            // calm stretch: only helpers
+    var reward = lesson==="rkt" || lesson==="shd";
+    if(lesson && (reward || !shielded(gy))){ if(place(p,lesson)) GS.taught[lesson]=1; }
+    else if(shielded(gy)){                       // calm stretch: only helpers
       var rs=Math.random(), cs=0;
       if(P.spring){ cs+=sched(gy,P.sprStart,P.sprFull,P.springChance,P.springMin,0); if(rs<cs) place(p,"spr"); }
     }
-    else if(lesson){ if(place(p,lesson)) GS.taught[lesson]=1; }
     else{
       var r=Math.random(), cum=0, kind=null;
       if(P.shield && gy>GS.shieldTo){ cum+=sched(gy,P.shdStart,P.shdFull,P.shieldChance,P.shieldMax,0); if(r<cum) kind="shd"; }
       if(!kind && P.rocket){ cum+=sched(gy,P.rktStart,P.rktFull,P.rocketChance,P.rocketMax,0); if(r<cum) kind="rkt"; }
-      if(P.fragile){ cum+=sched(gy,P.fragStart,P.fragFull,P.fragChance,P.fragMax,1); if(r<cum) kind="frag"; }
+      if(!kind && P.fragile){ cum+=sched(gy,P.fragStart,P.fragFull,P.fragChance,P.fragMax,1); if(r<cum) kind="frag"; }
       if(!kind && P.elev){ cum+=sched(gy,P.elevStart,P.elevFull,P.elevChance,P.elevPeak,1); if(r<cum) kind="elev"; }
       if(!kind && P.spring){ cum+=sched(gy,P.sprStart,P.sprFull,P.springChance,P.springMin,0); if(r<cum) kind="spr"; }
       if(!kind && P.ratchet){ cum+=sched(gy,P.ratStart,P.ratFull,P.ratchetChance,P.ratchetMax,1); if(r<cum) kind="rat"; }
@@ -191,6 +193,9 @@ function extend(t: Tip){
 const LESSONS: [string, keyof Params, keyof Params][]=[["frag","fragStart","fragile"], ["spr","sprStart","spring"],
              ["rat","ratStart","ratchet"],   ["spk","spkStart","spikes"],
              ["dn","dnStart","downOnly"],    ["elev","elevStart","elev"]];
+// rewards normally just turn up by chance; with teachRewards (Cube Climb Dev) the first
+// of each is guaranteed at its unlock height too
+const REWARD_LESSONS: [string, keyof Params, keyof Params][]=[["shd","shdStart","shield"], ["rkt","rktStart","rocket"]];
 // turn a fresh platform into `kind` if the spacing rules allow it here
 function place(p: Plat, kind: string){
   if(kind==="frag"){ if(!fragOK(p)) return false; p.frag=1; p.hits=0; }

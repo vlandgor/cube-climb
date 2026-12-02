@@ -78,10 +78,6 @@ export function draw(){
     if(elev){
       ctx.fillStyle = isLift ? "rgba(240,140,220,.98)"
                    : (cooling(q) ? "rgba(150,96,136,.6)" : "rgba(214,107,190,.9)");
-    }else if(q.shd){
-      ctx.fillStyle = "rgba(110,"+Math.round(170+20*Math.sin(GS.now*5))+",255,.95)";
-    }else if(q.rkt){
-      ctx.fillStyle = "rgba(255,"+Math.round(110+30*Math.sin(GS.now*6))+",60,.97)";
     }else if(q.spr){
       ctx.fillStyle = q.v?"rgba(164,222,96,.95)":"rgba(140,196,82,.75)";
     }else if(q.rat){
@@ -98,7 +94,7 @@ export function draw(){
       ctx.fillStyle = fork ? (q.v?"rgba(255,177,75,.95)":"rgba(255,177,75,.6)")
                            : (q.v?"rgba(90,209,168,.9)":"rgba(120,136,170,.55)");
     }
-    var plain = !elev && !q.spr && !q.rkt && !q.shd && !q.rat && !q.dn && !q.spk && !q.frag;
+    var plain = !elev && !q.spr && !q.rat && !q.dn && !q.spk && !q.frag;
     if(sk.paint && plain && q.v && !fork) paintTile(sk.paint,q,X,Y);   // the skin's own paint
     else { rr(X-P.platW/2,Y,P.platW,P.platH,4); ctx.fill(); }
     if(q.frag && q.hits!>=1){                       // crack across the tile
@@ -124,25 +120,7 @@ export function draw(){
         ctx.closePath(); ctx.fill();
       }
     }
-    if(q.shd){                        // shield: a little crest
-      var sh2=P.platH*0.78, sw2=P.platH*0.62, sy2=Y+P.platH*0.5-sh2*0.45;
-      ctx.fillStyle="rgba(10,22,50,.8)";
-      ctx.beginPath(); ctx.moveTo(X-sw2*0.5,sy2); ctx.lineTo(X+sw2*0.5,sy2);
-      ctx.lineTo(X+sw2*0.5,sy2+sh2*0.45); ctx.quadraticCurveTo(X+sw2*0.45,sy2+sh2*0.8,X,sy2+sh2);
-      ctx.quadraticCurveTo(X-sw2*0.45,sy2+sh2*0.8,X-sw2*0.5,sy2+sh2*0.45); ctx.closePath(); ctx.fill();
-    }
-    if(q.rkt){                        // rocket: a soft pulsing glow and a little ship pointing up
-      var gl=0.35+0.25*Math.sin(GS.now*6);
-      ctx.strokeStyle="rgba(255,190,90,"+gl+")"; ctx.lineWidth=3;
-      rr(X-P.platW/2-3,Y-3,P.platW+6,P.platH+6,6); ctx.stroke();
-      var rh=P.platH*0.8, rw=P.platH*0.32, ry=Y+P.platH*0.5;
-      ctx.fillStyle="rgba(40,14,6,.8)";
-      ctx.beginPath(); ctx.moveTo(X,ry-rh*0.5);                     // nose
-      ctx.lineTo(X+rw,ry-rh*0.1); ctx.lineTo(X+rw,ry+rh*0.35);
-      ctx.lineTo(X+rw*1.8,ry+rh*0.55); ctx.lineTo(X-rw*1.8,ry+rh*0.55);   // fins
-      ctx.lineTo(X-rw,ry+rh*0.35); ctx.lineTo(X-rw,ry-rh*0.1);
-      ctx.closePath(); ctx.fill();
-    }
+    if(q.shd || q.rkt) drawPickup(q, X, Y);
     if(q.spr || q.rat || q.dn){       // spring: double chevron. ratchet / down-only: arrow + bar
       ctx.fillStyle="rgba(10,24,20,.72)";
       var ay=Y+P.platH*0.5, ah2=P.platH*0.3, aw2=P.platH*0.46;
@@ -337,6 +315,36 @@ export function draw(){
     var dz=danger(row);
     hp.textContent=Math.round(dz*100)+"%";
     hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+  }
+}
+// a pickup floating above its tile, bobbing, with a soft glow: rocket (orange) or shield (blue)
+function drawPickup(q: Plat, X: number, Y: number){
+  var bob=Math.sin(GS.now*3+q.gx)*3, cy=Y-20+bob, r=11;
+  var col=q.rkt ? "255,150,60" : "120,180,255";
+  ctx.fillStyle="rgba("+col+","+(0.18+0.08*Math.sin(GS.now*5))+")";
+  ctx.beginPath(); ctx.arc(X,cy,r+5,0,6.3); ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.25)";                // shadow on the tile
+  ctx.beginPath(); ctx.ellipse(X,Y+1,8-bob*0.5,2,0,0,6.3); ctx.fill();
+  if(q.rkt){
+    var h=r*1.7, w=r*0.55;
+    if(Math.sin(GS.now*30)>-0.3){                 // flickering flame
+      ctx.fillStyle="rgba(255,210,90,.9)";
+      ctx.beginPath(); ctx.moveTo(X-w*0.5,cy+h*0.45); ctx.lineTo(X,cy+h*0.45+5+Math.random()*3); ctx.lineTo(X+w*0.5,cy+h*0.45); ctx.fill();
+    }
+    ctx.fillStyle="rgba(255,120,60,1)";
+    ctx.beginPath(); ctx.moveTo(X,cy-h*0.55);       // nose, body, fins
+    ctx.quadraticCurveTo(X+w,cy-h*0.25,X+w,cy+h*0.2); ctx.lineTo(X+w*1.7,cy+h*0.5); ctx.lineTo(X-w*1.7,cy+h*0.5);
+    ctx.lineTo(X-w,cy+h*0.2); ctx.quadraticCurveTo(X-w,cy-h*0.25,X,cy-h*0.55); ctx.fill();
+    ctx.fillStyle="rgba(255,240,220,.95)";
+    ctx.beginPath(); ctx.arc(X,cy-h*0.08,w*0.45,0,6.3); ctx.fill();   // window
+  }else{
+    var sw=r*1.5, sh=r*1.8, top=cy-sh*0.5;
+    ctx.fillStyle="rgba(120,180,255,1)";
+    ctx.beginPath(); ctx.moveTo(X-sw*0.5,top); ctx.lineTo(X+sw*0.5,top);
+    ctx.lineTo(X+sw*0.5,top+sh*0.45); ctx.quadraticCurveTo(X+sw*0.45,top+sh*0.8,X,top+sh);
+    ctx.quadraticCurveTo(X-sw*0.45,top+sh*0.8,X-sw*0.5,top+sh*0.45); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(230,242,255,.9)";
+    ctx.fillRect(X-1.2,top+sh*0.18,2.4,sh*0.55); ctx.fillRect(X-sw*0.28,top+sh*0.34,sw*0.56,2.4);
   }
 }
 var hudSafe=false;                                // the danger chip shows the shield's rows while it lasts

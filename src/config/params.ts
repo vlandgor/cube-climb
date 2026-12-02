@@ -30,6 +30,7 @@ export const P={
   shdStart:60,   shdFull:300,   shieldChance:0.008,shieldMax:0.012,  // reward: the next rows are calm
   pace:1,          // scales every unlock/peak height: <1 faster onboarding, >1 slower
   teach:true,      // guarantee each mechanic's first appearance right at its unlock
+  teachRewards:false,   // ...and the first shield and rocket too (Cube Climb Dev)
   waves:true, waveAmp:0.45, wavePeriod:70, waveFrom:80,   // calm stretches between hard ones
   dj:true, djMax:1, backflip:true,
   apex:1.8, back:0.45, grav:7200, speed:1.25,
