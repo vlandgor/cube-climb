@@ -1,7 +1,7 @@
 import { GS } from "../core/state";
 import { AU, sfx } from "../audio/audio";
 import { applyTuning, beginRun, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, startRun } from "../game/run";
-import { ADS, adMob, cancelIntro, onReviveTap } from "../platform/ads";
+import { adMob, onReviveTap } from "../platform/ads";
 import { resize } from "../render/canvas";
 import { save, writeSave } from "../storage/save";
 import { $ } from "./dom";
@@ -59,7 +59,7 @@ export function initMenus(){
     });
   });
   tap("bAdPrivacy", function(){ var A=adMob(); if(A) A.showPrivacyOptionsForm().catch(function(){}); });
-  tap("bNoRev", function(){ if(ADS.counting) return cancelIntro(); if(GS.offerOn) endRun(); });
+  tap("bNoRev", function(){ if(GS.offerOn) endRun(); });
   // leaving the app mid-run pauses it
   document.addEventListener("visibilitychange",function(){
     if(document.hidden){ pauseRun(); if(AU.ctx) AU.ctx.suspend(); }

@@ -68,8 +68,6 @@ const m: Messages = {
   "revive.free": "復活",
   "revive.ad": "▶ 広告を見て復活",
   "revive.no": "やめておく",
-  "revive.adIn": "{n}秒後に広告…",
-  "revive.cancel": "キャンセル",
   "revive.hint": "最後に通った分かれ道から再開します。",
   "over.unit": { other: "段" },
   "over.newBest": "新記録",

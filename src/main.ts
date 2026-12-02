@@ -5,7 +5,7 @@ import { P } from "./config/params";
 import { applyTuning, endRun, goMenu } from "./game/run";
 import { step } from "./game/sim";
 import { initKeyboard } from "./input/keyboard";
-import { adBusy, adsInit } from "./platform/ads";
+import { ADS, adsInit } from "./platform/ads";
 import { initNative } from "./platform/native";
 import { initDev } from "./platform/dev";
 import { initCanvas, resize } from "./render/canvas";
@@ -26,7 +26,7 @@ function loop(ts: number){
   var raw=Math.min(0.05,(ts-last)/1000); last=ts;
   GS.now+=raw; GS.fdt=raw;
   if(GS.buf && GS.now-GS.buf.t > P.buffer/1000){ GS.buf=null; syncPad(); }
-  if(GS.offerOn && !adBusy()){                   // revive window drains (frozen during an ad)
+  if(GS.offerOn && !ADS.showing){                   // revive window drains (frozen during an ad)
     var left=Math.max(0,(GS.offerUntil-GS.now)/(P.reviveWindow/1000));
     $("revBar").style.width=(left*100)+"%";
     if(left<=0) endRun();

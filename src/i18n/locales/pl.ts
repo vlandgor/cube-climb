@@ -68,8 +68,6 @@ const m: Messages = {
   "revive.free": "Odrodź się",
   "revive.ad": "▶ Obejrzyj reklamę, by się odrodzić",
   "revive.no": "Nie, dzięki",
-  "revive.adIn": "Reklama za {n}…",
-  "revive.cancel": "Anuluj",
   "revive.hint": "Wrócisz na ostatnie rozwidlenie, które minąłeś.",
   "over.unit": { one: "stopień", few: "stopnie", many: "stopni", other: "stopnia" },
   "over.newBest": "Nowy rekord",

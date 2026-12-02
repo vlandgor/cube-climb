@@ -68,8 +68,6 @@ const m: Messages = {
   "revive.free": "Revivre",
   "revive.ad": "▶ Regarder une pub pour revivre",
   "revive.no": "Non merci",
-  "revive.adIn": "Pub dans {n}…",
-  "revive.cancel": "Annuler",
   "revive.hint": "Tu reviendras au dernier embranchement passé.",
   "over.unit": { one: "marche", many: "de marches", other: "marches" },
   "over.newBest": "Nouveau record",

@@ -68,8 +68,6 @@ const m: Messages = {
   "revive.free": "Відродитися",
   "revive.ad": "▶ Переглянути рекламу й відродитися",
   "revive.no": "Ні, дякую",
-  "revive.adIn": "Реклама через {n}…",
-  "revive.cancel": "Скасувати",
   "revive.hint": "Ти повернешся на останню розвилку, яку пройшов.",
   "over.unit": { one: "сходинка", few: "сходинки", many: "сходинок", other: "сходинки" },
   "over.newBest": "Новий рекорд",

@@ -68,8 +68,6 @@ const m: Messages = {
   "revive.free": "부활",
   "revive.ad": "▶ 광고 보고 부활",
   "revive.no": "괜찮아요",
-  "revive.adIn": "{n}초 후 광고…",
-  "revive.cancel": "취소",
   "revive.hint": "마지막으로 지난 갈림길에서 다시 시작해요.",
   "over.unit": { other: "칸" },
   "over.newBest": "새 최고 기록",

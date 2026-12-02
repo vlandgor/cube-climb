@@ -68,8 +68,6 @@ const m: Messages = {
   "revive.free": "Revivir",
   "revive.ad": "▶ Ver anuncio para revivir",
   "revive.no": "No, gracias",
-  "revive.adIn": "Anuncio en {n}…",
-  "revive.cancel": "Cancelar",
   "revive.hint": "Volverás a la última bifurcación que pasaste.",
   "over.unit": { one: "escalón", many: "de escalones", other: "escalones" },
   "over.newBest": "Nuevo récord",

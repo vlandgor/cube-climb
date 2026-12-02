@@ -68,8 +68,6 @@ const m: Messages = {
   "revive.free": "إحياء",
   "revive.ad": "▶ شاهد إعلانًا لتعود",
   "revive.no": "لا، شكرًا",
-  "revive.adIn": "إعلان خلال {n}…",
-  "revive.cancel": "إلغاء",
   "revive.hint": "ستعود إلى آخر تفرّع مررت به.",
   "over.unit": { zero: "درجة", one: "درجة", two: "درجتان", few: "درجات", many: "درجة", other: "درجة" },
   "over.newBest": "رقم قياسي جديد",

@@ -1,13 +1,12 @@
 import { GS } from "../core/state";
 import { AU, sfx } from "../audio/audio";
 import { endRun, goMenu, pauseRun, resumeRun } from "../game/run";
-import { ADS, cancelIntro } from "./ads";
+import { ADS } from "./ads";
 
 // ---- inside the Android / iOS app (Capacitor). in a plain browser this does nothing.
 // the hardware back button steps back one screen; on the main menu it leaves the app.
 function onBack(){
   if(ADS.showing) return;                          // the ad handles its own back button
-  if(ADS.counting) return cancelIntro();             // back during "Ad in 3…" cancels it
   if(GS.state==="play") return pauseRun();
   if(GS.state==="paused") return resumeRun();
   if(GS.offerOn) return endRun();
