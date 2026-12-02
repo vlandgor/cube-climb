@@ -68,6 +68,8 @@ const m: Messages = {
   "revive.free": "复活",
   "revive.ad": "▶ 观看广告复活",
   "revive.no": "不用了",
+  "revive.adIn": "{n} 秒后播放广告…",
+  "revive.cancel": "取消",
   "revive.hint": "你将回到经过的最后一个岔路口。",
   "over.unit": { other: "级" },
   "over.newBest": "新纪录",

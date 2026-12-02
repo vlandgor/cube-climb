@@ -68,6 +68,8 @@ const m: Messages = {
   "revive.free": "फिर से जिएँ",
   "revive.ad": "▶ विज्ञापन देखकर फिर से जिएँ",
   "revive.no": "नहीं, धन्यवाद",
+  "revive.adIn": "{n} में विज्ञापन…",
+  "revive.cancel": "रद्द करें",
   "revive.hint": "आप पिछली पार की गई शाखा पर लौटेंगे।",
   "over.unit": { one: "सीढ़ी", other: "सीढ़ियाँ" },
   "over.newBest": "नया रिकॉर्ड",

@@ -68,6 +68,8 @@ const m: Messages = {
   "revive.free": "Rianima",
   "revive.ad": "▶ Guarda un annuncio per rianimarti",
   "revive.no": "No, grazie",
+  "revive.adIn": "Annuncio tra {n}…",
+  "revive.cancel": "Annulla",
   "revive.hint": "Ripartirai dall’ultimo bivio che hai superato.",
   "over.unit": { one: "gradino", many: "di gradini", other: "gradini" },
   "over.newBest": "Nuovo record",

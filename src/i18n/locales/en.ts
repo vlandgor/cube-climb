@@ -86,6 +86,8 @@ export const en = {
   "revive.free": "Revive",
   "revive.ad": "▶ Watch ad to revive",
   "revive.no": "No thanks",
+  "revive.adIn": "Ad in {n}…",
+  "revive.cancel": "Cancel",
   "revive.hint": "You'll be back on the last fork you passed.",
   "over.unit": { one: "step", other: "steps" },
   "over.newBest": "New best",

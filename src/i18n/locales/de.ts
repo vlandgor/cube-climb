@@ -68,6 +68,8 @@ const m: Messages = {
   "revive.free": "Wiederbeleben",
   "revive.ad": "▶ Werbung ansehen und weiter",
   "revive.no": "Nein danke",
+  "revive.adIn": "Werbung in {n}…",
+  "revive.cancel": "Abbrechen",
   "revive.hint": "Du startest an der letzten Abzweigung, die du passiert hast.",
   "over.unit": { one: "Stufe", other: "Stufen" },
   "over.newBest": "Neuer Rekord",

@@ -68,6 +68,8 @@ const m: Messages = {
   "revive.free": "Canlan",
   "revive.ad": "▶ Reklam izle ve canlan",
   "revive.no": "Hayır, teşekkürler",
+  "revive.adIn": "{n} sn sonra reklam…",
+  "revive.cancel": "İptal",
   "revive.hint": "Geçtiğin son yol ayrımına döneceksin.",
   "over.unit": { one: "basamak", other: "basamak" },
   "over.newBest": "Yeni rekor",
