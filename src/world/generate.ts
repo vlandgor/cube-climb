@@ -16,7 +16,7 @@ import type { Params } from "../config/params";
 // blocker, so one air jump always clears it.
 function gapOK(j: Plat){
   if(j.v || j===GS.pl.p || j.turn || j.merge || isTipPlat(j)) return false;
-  if(j.frag || j.spr || j.rat || j.dn || j.spk || j.eseed) return false;
+  if(j.frag || j.spr || j.rkt || j.rat || j.dn || j.spk || j.eseed) return false;
   if(GS.pmap[j.gx+","+j.gy]!==j) return false;
   return !nearObstacle(j.gx,j.gy);
 }
@@ -169,6 +169,7 @@ function extend(t: Tip){
     if(lesson){ if(place(p,lesson)) GS.taught[lesson]=1; }
     else{
       var r=Math.random(), cum=0, kind=null;
+      if(P.rocket){ cum+=sched(gy,P.rktStart,P.rktFull,P.rocketChance,P.rocketMax,0); if(r<cum) kind="rkt"; }
       if(P.fragile){ cum+=sched(gy,P.fragStart,P.fragFull,P.fragChance,P.fragMax,1); if(r<cum) kind="frag"; }
       if(!kind && P.elev){ cum+=sched(gy,P.elevStart,P.elevFull,P.elevChance,P.elevPeak,1); if(r<cum) kind="elev"; }
       if(!kind && P.spring){ cum+=sched(gy,P.sprStart,P.sprFull,P.springChance,P.springMin,0); if(r<cum) kind="spr"; }
@@ -189,6 +190,7 @@ function place(p: Plat, kind: string){
   if(kind==="frag"){ if(!fragOK(p)) return false; p.frag=1; p.hits=0; }
   else if(kind==="elev"){ if(adjHole(p.gx,p.gy)) return false; p.eseed=1; }  // its home cell becomes a gap
   else if(kind==="spr") p.spr=1;
+  else if(kind==="rkt") p.rkt=1;
   else if(kind==="rat") p.rat=1;
   else if(kind==="dn"){ if(!dnOK(p)) return false; p.dn=1; }
   else if(kind==="spk"){ if(!dnOK(p)) return false; p.spk=1; p.spUntil=-1; p.spA=0; }

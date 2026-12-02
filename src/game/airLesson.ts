@@ -1,4 +1,4 @@
-import { GS } from "../core/state";
+import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { HUD_CLEAR, zoom } from "../render/camera";
@@ -24,7 +24,7 @@ export interface Hint {
 
 export function gapCell(gx: number, gy: number){ return isHole(gx,gy) && !GS.pmap[gx+","+gy]; }   // a parked lift fills it
 export function djHint(): Hint | null {
-  if(!P.teach || !P.dj || save.djDone || GS.state!=="play" || GS.ride) return null;
+  if(!P.teach || !P.dj || save.djDone || GS.state!=="play" || riding() || GS.rocket) return null;
   if(GS.pl.ground && GS.pl.p){
     var c=GS.pl.p;
     if(GS.pl.boost || c.dn) return null;             // a spring jumps it for you; down-only can't

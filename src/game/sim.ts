@@ -1,9 +1,10 @@
-import { GS } from "../core/state";
+import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { maybeCritter, updateCritters } from "../entities/faller";
 import { trySpawn, updateFoes } from "../entities/walker";
 import { learnedAirJump } from "./airLesson";
+import { flyRocket, launchRocket } from "./rocket";
 import { exec, held, resolve } from "./movement";
 import { endRun, noteLanding, offerRevive } from "./run";
 import { curSkin } from "../render/skins";
@@ -13,7 +14,7 @@ import { syncPad } from "../ui/pad";
 import { checkUnlocks } from "../ui/skins";
 import { grow } from "../world/generate";
 import { DIAG, deathY, neighbour } from "../world/grid";
-import { breakPlat, touchFragile, tryRide } from "../world/tiles";
+import { breakPlat, parkLift, touchFragile, tryRide } from "../world/tiles";
 
 // SIMULATION — one fixed step of the world: physics, landings, hazards, creatures, death.
 export function step(dt: number){
@@ -33,27 +34,33 @@ export function step(dt: number){
   updateCritters(dt);
   if(GS.state!=="play") return;
   if(GS.ride){
-    GS.ride.t += dt/GS.ride.dur;
-    if(GS.ride.t>=1){
-      var lift=GS.ride.lift; GS.lastLift=lift;
-      lift.gy=GS.ride.toGy; lift.y=lift.gy*P.stepY;    // the lift parks at its new stop
-      GS.pmap[lift.gx+","+lift.gy]=lift;
-      lift.rcool=GS.gt+P.elevCool/1000;                 // a free jump before it moves again
-      sfx("liftDing");
-      GS.ride=null;
-      GS.pl.x=lift.x; GS.pl.y=lift.y; GS.pl.p=lift; GS.pl.ground=true; GS.pl.vx=0; GS.pl.vy=0; GS.pl.sq=1.1;
-      GS.pl.boost=0; GS.pl.djLeft = P.dj ? P.djMax : 0;
-      if(GS.pl.y>GS.maxY) GS.maxY=GS.pl.y;
-      while(GS.pl.y<deathY()+P.stepY) GS.maxY-=P.stepY;  // a ride down never drops you under the line
-      var hh=Math.round(GS.pl.y/P.stepY); if(hh>GS.best){ GS.best=hh; checkUnlocks(); }
-      if(P.auto) GS.autoT=P.autoDelay/1000;
-      syncPad();
+    var r=GS.ride;
+    r.t += dt/r.dur;
+    if(r.t>=1){
+      var lift=r.lift, rider=r.rider;
+      parkLift();
+      if(rider){
+        sfx("liftDing");
+        GS.pl.x=lift.x; GS.pl.y=lift.y; GS.pl.p=lift; GS.pl.ground=true; GS.pl.vx=0; GS.pl.vy=0; GS.pl.sq=1.1;
+        GS.pl.boost=0; GS.pl.djLeft = P.dj ? P.djMax : 0;
+        if(GS.pl.y>GS.maxY) GS.maxY=GS.pl.y;
+        while(GS.pl.y<deathY()+P.stepY) GS.maxY-=P.stepY;  // a ride down never drops you under the line
+        var hh=Math.round(GS.pl.y/P.stepY); if(hh>GS.best){ GS.best=hh; checkUnlocks(); }
+        if(P.auto) GS.autoT=P.autoDelay/1000;
+        syncPad();
+        grow();
+        return;
+      }
     }else{
-      var ez = GS.ride.t<0.5 ? 2*GS.ride.t*GS.ride.t : 1-Math.pow(-2*GS.ride.t+2,2)/2;
-      GS.pl.y = GS.ride.from + (GS.ride.to-GS.ride.from)*ez;
+      var ez = r.t<0.5 ? 2*r.t*r.t : 1-Math.pow(-2*r.t+2,2)/2;
+      r.y = r.from + (r.to-r.from)*ez;
+      if(r.rider){
+        GS.pl.y = r.y;
+        while(GS.pl.y<deathY()+P.stepY) GS.maxY-=P.stepY;   // the line follows a ride down as it happens
+        grow();
+        return;
+      }
     }
-    grow();
-    return;
   }
 
   for(var pu=GS.puffs.length-1;pu>=0;pu--){
@@ -66,9 +73,12 @@ export function step(dt: number){
     if(b.life<=0) GS.debris.splice(e,1);
   }
 
+  if(GS.rocket){ flyRocket(dt); grow(); return; }       // in flight: nothing can touch you
+
   if(GS.pl.vy<0){
     for(var i=GS.plats.length-1;i>=0;i--){
       var q=GS.plats[i];
+      if(GS.ride && q===GS.ride.lift) continue;             // a lift in transit isn't at its old spot
       if(q.y>py+40 || q.y<GS.pl.y-240) continue;           // cheap window
       if(py>=q.y-0.5 && GS.pl.y<=q.y && Math.abs(GS.pl.x-q.x)<=P.platW*0.5+2){
         // gravity keeps pulling while you stand, so this also runs on every step you stay
@@ -92,14 +102,15 @@ export function step(dt: number){
         GS.pl.gapTo=null;
         GS.pl.djLeft = P.dj ? P.djMax : 0;
         touchFragile(q);
+        if(q.rkt && P.rocket){ launchRocket(q); break; }  // a rocket outranks everything, buffered taps included
         tryRide(q);                       // an elevator always rides; it outranks a buffered tap
-        if(!GS.ride && GS.buf){
+        if(!riding() && GS.buf){
           if(GS.now-GS.buf.t <= P.buffer/1000){
             exec(GS.buf.two ? resolve(GS.buf.dir, held[String(-GS.buf.dir)]) : {dir:GS.buf.dir,up:GS.buf.up});
           } else GS.buf=null;
         }
-        if(!GS.ride && GS.pl.ground && P.auto) GS.autoT=P.autoDelay/1000;
-        if(!GS.ride && GS.pl.ground) maybeCritter();
+        if(!riding() && GS.pl.ground && P.auto) GS.autoT=P.autoDelay/1000;
+        if(!riding() && GS.pl.ground) maybeCritter();
         syncPad();
         break;
       }

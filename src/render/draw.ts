@@ -1,4 +1,4 @@
-import { GS } from "../core/state";
+import { GS, riding } from "../core/state";
 import { $ } from "../ui/dom";
 import { P } from "../config/params";
 import { djHint, drawHint, ghostAt } from "../game/airLesson";
@@ -29,7 +29,7 @@ export function draw(){
   if(dy>halfH) tgtY=GS.pl.y-halfH;
   else if(dy<-halfH) tgtY=GS.pl.y+halfH;
 
-  var falling = !GS.pl.ground && !GS.ride && GS.pl.vy<0;
+  var falling = !GS.pl.ground && !riding() && !GS.rocket && GS.pl.vy<0;
   if(falling) tgtY -= Math.min(GS.H*0.3/z, -GS.pl.vy*P.look);
 
   var tgtX=GS.camX, dx=GS.pl.x-GS.camX;
@@ -70,13 +70,15 @@ export function draw(){
   for(var i=0;i<GS.plats.length;i++){
     var q=GS.plats[i];
     var isLift = GS.ride && GS.ride.lift===q;
-    var Y=sy(isLift?GS.pl.y:q.y), X=sx(q.x);
+    var Y=sy(isLift?GS.ride!.y:q.y), X=sx(q.x);
     if(Y<-GS.H||Y>2*GS.H||X<-GS.W||X>2*GS.W) continue;
     var fork = P.junc && waysUp(q)>1;
     var elev=isElev(q);
     if(elev){
       ctx.fillStyle = isLift ? "rgba(240,140,220,.98)"
                    : (cooling(q) ? "rgba(150,96,136,.6)" : "rgba(214,107,190,.9)");
+    }else if(q.rkt){
+      ctx.fillStyle = "rgba(255,"+Math.round(110+30*Math.sin(GS.now*6))+",60,.97)";
     }else if(q.spr){
       ctx.fillStyle = q.v?"rgba(164,222,96,.95)":"rgba(140,196,82,.75)";
     }else if(q.rat){
@@ -93,7 +95,7 @@ export function draw(){
       ctx.fillStyle = fork ? (q.v?"rgba(255,177,75,.95)":"rgba(255,177,75,.6)")
                            : (q.v?"rgba(90,209,168,.9)":"rgba(120,136,170,.55)");
     }
-    var plain = !elev && !q.spr && !q.rat && !q.dn && !q.spk && !q.frag;
+    var plain = !elev && !q.spr && !q.rkt && !q.rat && !q.dn && !q.spk && !q.frag;
     if(sk.paint && plain && q.v && !fork) paintTile(sk.paint,q,X,Y);   // the skin's own paint
     else { rr(X-P.platW/2,Y,P.platW,P.platH,4); ctx.fill(); }
     if(q.frag && q.hits!>=1){                       // crack across the tile
@@ -118,6 +120,18 @@ export function draw(){
         ctx.moveTo(bx+1,Y); ctx.lineTo(bx+sw/2,Y-sh); ctx.lineTo(bx+sw-1,Y);
         ctx.closePath(); ctx.fill();
       }
+    }
+    if(q.rkt){                        // rocket: a soft pulsing glow and a little ship pointing up
+      var gl=0.35+0.25*Math.sin(GS.now*6);
+      ctx.strokeStyle="rgba(255,190,90,"+gl+")"; ctx.lineWidth=3;
+      rr(X-P.platW/2-3,Y-3,P.platW+6,P.platH+6,6); ctx.stroke();
+      var rh=P.platH*0.8, rw=P.platH*0.32, ry=Y+P.platH*0.5;
+      ctx.fillStyle="rgba(40,14,6,.8)";
+      ctx.beginPath(); ctx.moveTo(X,ry-rh*0.5);                     // nose
+      ctx.lineTo(X+rw,ry-rh*0.1); ctx.lineTo(X+rw,ry+rh*0.35);
+      ctx.lineTo(X+rw*1.8,ry+rh*0.55); ctx.lineTo(X-rw*1.8,ry+rh*0.55);   // fins
+      ctx.lineTo(X-rw,ry+rh*0.35); ctx.lineTo(X-rw,ry-rh*0.1);
+      ctx.closePath(); ctx.fill();
     }
     if(q.spr || q.rat || q.dn){       // spring: double chevron. ratchet / down-only: arrow + bar
       ctx.fillStyle="rgba(10,24,20,.72)";
@@ -262,7 +276,7 @@ export function draw(){
 
   var s=Math.min(P.platW*0.5,26), sq=Math.max(0,GS.pl.sq), sqk=sk.squish||0.28;
   var w=s*(1+sqk*sq), h=s*(1-sqk*sq);
-  if(sk.squish && !GS.pl.ground && !GS.ride){      // squishy skins also stretch with speed in the air
+  if(sk.squish && !GS.pl.ground && !riding() && !GS.rocket){      // squishy skins also stretch with speed in the air
     var st=Math.min(1,Math.abs(GS.pl.vy)/1100)*(sk.squish-0.28); w*=1-st; h*=1+st;
   }
   var shake = GS.reject>0 ? Math.sin(GS.reject*90)*5 : 0;

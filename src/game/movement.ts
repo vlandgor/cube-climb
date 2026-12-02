@@ -1,4 +1,4 @@
-import { GS } from "../core/state";
+import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { gapCell } from "./airLesson";
@@ -81,8 +81,9 @@ function jump(it: Intent, span?: number){
 }
 
 export function act(it: Intent, fromTwo?: boolean){
-  if(GS.ride) return;                       // the ride is committed
   if(GS.state!=="play") return;             // menus own the input until a run starts
+  if(GS.rocket) return;                     // enjoy the ride
+  if(riding()){ jumpOffLift(it); return; }  // hop off a moving lift
   if(!GS.pl.ground){
     // air jump: push the landing one more step from where this jump was headed
     // always fires, platform or not: aim at the grid cell either way, so an air
@@ -107,6 +108,18 @@ export function act(it: Intent, fromTwo?: boolean){
     return;
   }
   exec(it);
+}
+// hop off a moving lift: a normal jump toward the next row, from wherever the lift is now.
+// your air jump is refilled for a correction; the lift carries on to its stop without you.
+function jumpOffLift(it: Intent){
+  var r=GS.ride!, gx=r.lift.gx+it.dir, gy=Math.round(r.y/P.stepY)+(it.up?1:-1);
+  r.rider=false;
+  GS.pl.x=r.lift.x; GS.pl.y=r.y; GS.pl.ground=false; GS.pl.p=null;
+  GS.pl.tgx=gx; GS.pl.tgy=gy; GS.pl.ldx=it.dir; GS.pl.ldy=it.up?1:-1; GS.pl.lbtn=it.dir+","+it.up;
+  GS.pl.boost=0; GS.pl.gapTo=null; GS.pl.djLeft = P.dj ? P.djMax : 0;
+  arcTo(gx*P.stepX, gy*P.stepY);
+  GS.lastIntent=it; GS.buf=null;
+  sfx(it.up ? "jump" : "drop"); syncPad();
 }
 export function exec(it: Intent){
   var cur=GS.pl.p;

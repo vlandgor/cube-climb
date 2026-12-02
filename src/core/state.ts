@@ -1,6 +1,6 @@
 import type { Burst } from "../render/burst";
 import type {
-  Buffered, Critter, Debris, Foe, GameState, Intent, Plat, Player, Puff, Ride, Tip, TrailPoint,
+  Buffered, Critter, Debris, Foe, GameState, Intent, Plat, Player, Puff, Ride, Rocket, Tip, TrailPoint,
 } from "./types";
 
 // marks a field that starts empty and is filled by reset() before the first frame reads it.
@@ -37,6 +37,7 @@ export const GS = {
   buf: null as Buffered | null,
   reject: 0,
   ride: null as Ride | null,
+  rocket: null as Rocket | null,
   lastLift: null as Plat | null,
   taught: {} as Record<string, number>,    // mechanics this run has introduced
   runUnlocks: [] as string[],
@@ -72,3 +73,6 @@ export const GS = {
   camY: 0,
   camX: 0,
 };
+
+/** standing on a moving lift (a lift can also be travelling after you jumped off it) */
+export function riding(){ return !!GS.ride && GS.ride.rider; }

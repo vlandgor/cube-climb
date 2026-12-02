@@ -1,4 +1,4 @@
-import { GS } from "../core/state";
+import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { syncPad } from "../ui/pad";
@@ -77,15 +77,25 @@ export function isElev(q: Plat){
   return q.ec;
 }
 export function cooling(q: Plat){ return q.rcool!==undefined && GS.gt<q.rcool; }
+// a lift reaches its stop and parks there (with or without you on it)
+export function parkLift(){
+  var r=GS.ride; if(!r) return;
+  var lift=r.lift; GS.lastLift=lift;
+  lift.gy=r.toGy; lift.y=lift.gy*P.stepY;
+  GS.pmap[lift.gx+","+lift.gy]=lift;
+  lift.rcool=GS.gt+P.elevCool/1000;              // a free jump before it moves again
+  GS.ride=null;
+}
 export function tryRide(q: Plat){
-  if(GS.ride || !q.stops || !isElev(q) || cooling(q)) return;
+  if(riding() || !q.stops || !isElev(q) || cooling(q)) return;
+  if(GS.ride) parkLift();                        // the lift you jumped off arrives at once
   var opts=[], i;
   for(i=0;i<3;i++) if(q.stops[i]!==q.gy) opts.push(q.stops[i]);
   var gy=opts[(Math.random()*opts.length)|0];   // which way is unknown until now
   var rows=Math.abs(gy-q.gy);
   var kk=q.gx+","+q.gy;
   if(GS.pmap[kk]===q) delete GS.pmap[kk];              // in transit: occupies no cell
-  GS.ride={lift:q, toGy:gy, from:q.y, to:gy*P.stepY, t:0, dur:(P.elevMs/1000)*(rows/5)};
+  GS.ride={lift:q, toGy:gy, from:q.y, to:gy*P.stepY, t:0, dur:(P.elevMs/1000)*(rows/5), y:q.y, rider:true};
   sfx("liftGo", gy>q.gy, GS.ride.dur/P.speed);          // the whir rises or falls with the ride
   GS.pl.vx=0; GS.pl.vy=0; GS.pl.ground=true; GS.pl.p=null; GS.buf=null;
   syncPad();

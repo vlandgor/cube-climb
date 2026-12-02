@@ -20,7 +20,7 @@ function rescale(osx: number, osy: number){
   }
   GS.pl.x*=rx; GS.pl.y*=ry; GS.maxY*=ry; GS.camX*=rx; GS.camY*=ry;
   if(GS.pl.ground && GS.pl.p){ GS.pl.x=GS.pl.p.x; GS.pl.y=GS.pl.p.y; }
-  if(GS.ride){ GS.ride.from*=ry; GS.ride.to*=ry; }
+  if(GS.ride){ GS.ride.from*=ry; GS.ride.to*=ry; GS.ride.y*=ry; }
   GS.foes=[]; GS.critters=[];                          // in-flight creatures don't survive a rescale
   for(i=0;i<GS.debris.length;i++){ GS.debris[i].x*=rx; GS.debris[i].y*=ry; }
   syncPad();
@@ -55,7 +55,7 @@ bind("pElev","elev");
 bind("pElevC","elevChance","oElevC",function(v){return Math.round(v*100)+"%";});
 bind("pElevD","elevMs","oElevD",function(v){return v+"ms";});
 bind("pElevK","elevCool","oElevK",function(v){return v+"ms";});
-bind("pSpr","spring"); bind("pRat","ratchet");
+bind("pSpr","spring"); bind("pRat","ratchet"); bind("pRkt","rocket");
 bind("pSprC","springChance","oSprC",function(v){return Math.round(v*100)+"%";});
 bind("pRatC","ratchetChance","oRatC",function(v){return Math.round(v*100)+"%";});
 bind("pDn","downOnly");
