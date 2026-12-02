@@ -1,4 +1,5 @@
 import { P } from "../config/params";
+import { GS } from "../core/state";
 import { mix, smooth01 } from "../core/math";
 
 // DIFFICULTY — how likely each mechanic is at a given height, and the calm/hard waves.
@@ -18,3 +19,16 @@ export function sched(gy: number, start: number, full: number, base: number, pea
 }
 // overall intensity for the HUD: rises over the first ~350 steps, rides the waves
 export function danger(gy: number){ return smooth01(gy/(350*P.pace))*calm(gy); }
+
+// lights out: 0 outside a dark zone, 1 inside, easing over darkFade rows at each edge.
+// heights are rows (fractional is fine), scaled by pace like every other unlock.
+export function darkness(row: number){
+  if(!P.dark || GS.state==="menu") return 0;
+  var best=0;
+  for(var i=0;i<P.darkZones.length;i++){
+    var a=P.darkZones[i][0]*P.pace, b=a+P.darkZones[i][1]*P.pace, f=P.darkFade;
+    var v=Math.min(smooth01((row-a+f)/f), smooth01((b-row)/f));
+    if(v>best) best=v;
+  }
+  return best;
+}

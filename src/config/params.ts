@@ -38,6 +38,9 @@ export const P={
   teach:true,      // guarantee each mechanic's first appearance right at its unlock
   teachRewards:false,   // ...and the first shield and rocket too (Cube Climb Dev)
   waves:true, waveAmp:0.45, wavePeriod:70, waveFrom:80,   // calm stretches between hard ones
+  // lights out: stretches where the screen goes dark except a glow around the cube.
+  // each zone is [start height, length in rows]; it fades in and out over a few rows.
+  dark:true, darkZones:[[300,50],[600,100]] as number[][], darkR:150, darkFade:4,
   dj:true, djMax:1, backflip:true,
   apex:1.8, back:0.45, grav:7200, speed:1.25,
   four:true, buffer:140, ignoreVoid:true, dim:true, preview:true,

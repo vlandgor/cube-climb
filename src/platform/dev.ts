@@ -41,6 +41,7 @@ export function initDev(){
   P.slpStart=8; P.slpChance=0.35; P.mirStart=15; P.mirChance=0.5; P.mirGap=6000;
   P.swoopStart=22; P.swoopChance=0.5; P.swoopGap=6000;
   P.teachRewards=true; P.shdStart=40; P.rktStart=60;
+  P.darkZones=[[25,12],[120,30]];   // lights out: real game at 300 (50 rows) and 600 (100 rows)
   // which branch and commit is running, on the main menu only
   var tag = document.createElement("div");
   tag.textContent = "DEV · " + (BRANCH ? BRANCH + " · " : "") + COMMIT;

@@ -10,7 +10,7 @@ import { drawPath, paintTile } from "./paint";
 import { drawBursts } from "./burst";
 import { allBest } from "../storage/save";
 import { syncPad } from "../ui/pad";
-import { danger } from "../world/difficulty";
+import { danger, darkness } from "../world/difficulty";
 import { BE } from "../entities/beasts";
 import { t } from "../i18n";
 import { deathY, waysUp } from "../world/grid";
@@ -304,6 +304,8 @@ export function draw(){
   }
   ctx.globalAlpha=1;
 
+  drawDark(sx,sy,s);
+
   ctx.restore();                                 // back to screen space
   if(hint) drawHint(hint);
   if(GS.flash>0){ ctx.fillStyle="rgba(255,107,107,"+(GS.flash*0.3)+")"; ctx.fillRect(0,0,GS.W,GS.H); GS.flash-=0.03; }
@@ -320,6 +322,47 @@ export function draw(){
     hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
   }
 }
+// LIGHTS OUT: darkness everywhere except a soft glow around the cube. hazards and enemies
+// keep a faint glow of their own, and the death line stays visible, so it's hard, not unfair.
+function drawDark(sx: (x: number) => number, sy: (y: number) => number, s: number){
+  var d=darkness(GS.pl.y/P.stepY);
+  if(d<=0.001) return;
+  var cx=sx(GS.pl.x), cy=sy(GS.pl.y)-s*0.5, R=P.darkR*(1+0.03*Math.sin(GS.now*3));
+  var g=ctx.createRadialGradient(cx,cy,R*0.35,cx,cy,R);
+  g.addColorStop(0,"rgba(4,6,10,0)");
+  g.addColorStop(1,"rgba(4,6,10,"+(0.97*d)+")");
+  ctx.fillStyle=g; ctx.fillRect(-GS.W*2,-GS.H*2,GS.W*5,GS.H*5);
+
+  var a=d*(0.45+0.15*Math.sin(GS.now*4));
+  for(var i=0;i<GS.plats.length;i++){                   // hazards glow faintly through the dark
+    var q=GS.plats[i], X=sx(q.x), Y=sy(q.y);
+    if(Y<-GS.H||Y>2*GS.H||X<-GS.W||X>2*GS.W) continue;
+    var col = q.spk ? "240,96,96" : q.frag ? "214,150,110" : q.dn ? "150,118,240" : q.rat ? "96,200,210"
+            : q.rkt ? "255,150,60" : q.shd ? "120,180,255" : null;
+    if(!col) continue;
+    ctx.strokeStyle="rgba("+col+","+a+")"; ctx.lineWidth=1.5;
+    rr(X-P.platW/2,Y,P.platW,P.platH,4); ctx.stroke();
+  }
+  var eyes=function(x: number, y: number, c: string){
+    ctx.fillStyle="rgba("+c+","+(d*0.8)+")";
+    ctx.fillRect(sx(x)-s*0.22,sy(y)-s*0.64,3,3); ctx.fillRect(sx(x)+s*0.12,sy(y)-s*0.64,3,3);
+  };
+  for(i=0;i<GS.foes.length;i++) eyes(GS.foes[i].x,GS.foes[i].y,"255,120,130");
+  for(i=0;i<BE.mirrors.length;i++) eyes(BE.mirrors[i].x,BE.mirrors[i].y,"200,170,255");
+  for(i=0;i<BE.sleepers.length;i++) eyes(BE.sleepers[i].x,BE.sleepers[i].y,"160,230,170");
+  for(i=0;i<BE.swoops.length;i++) if(BE.swoops[i].st==="warn"){       // its warning line too
+    var wy=sy(BE.swoops[i].y)-s*0.75;
+    ctx.strokeStyle="rgba(200,130,255,"+(0.6*d)+")"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
+    ctx.beginPath(); ctx.moveTo(-GS.W,wy); ctx.lineTo(2*GS.W,wy); ctx.stroke(); ctx.setLineDash([]);
+  }
+  for(i=0;i<BE.swoops.length;i++) if(BE.swoops[i].st==="fly") eyes(BE.swoops[i].x,BE.swoops[i].y+s*0.4,"255,221,102");
+  if(P.showLine){                                       // the death line stays visible
+    var dl=sy(deathY());
+    ctx.strokeStyle="rgba(255,107,107,"+(0.45*d)+")"; ctx.setLineDash([8,7]); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(-GS.W,dl); ctx.lineTo(2*GS.W,dl); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
 // the new enemies. swooper: a dark bat; mirror: a violet cube with a glassy stripe;
 // sleeper: a green cube with closed eyes and a "z", wide-eyed when awake.
 function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: number){

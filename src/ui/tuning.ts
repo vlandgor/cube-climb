@@ -29,7 +29,7 @@ function rescale(osx: number, osy: number){
 export function initTuning(){
   function bind(id: string, pk: keyof Params, out?: string | null, fmt?: ((v: any) => string) | null, restart?: boolean, re?: boolean){
     // a control edits one field of P; checkboxes hold booleans, sliders numbers
-    var T=P as Record<keyof Params, number | boolean>;
+    var T=P as unknown as Record<keyof Params, number | boolean>;
     var el=$<HTMLInputElement>(id), o=out?$(out):null;
     if(el.type==="checkbox"){ el.checked=T[pk] as boolean;
       el.addEventListener("change",function(){T[pk]=el.checked; if(re) reset(); syncPad();});
