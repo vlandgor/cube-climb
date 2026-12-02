@@ -106,25 +106,15 @@ const SFX: Record<string, (a?: any, b?: any) => void>={
 // ---- skin voices: a skin with a voice replaces the movement sounds below, and may colour
 // the music (see musicTick). anything a voice doesn't define plays the normal sound.
 type Fn = (a?: any, b?: any) => void;
-function chordNow(){ return CHORDS[Math.floor((AU.step%64)/16)]; }
-// a voice's counters restart with each run: GS.gt does, so a drop in it means a new run
-var runAt=-1, stair=0, streak=0;
-function sameRun(){ if(GS.gt<runAt){ stair=0; streak=0; } runAt=GS.gt; }
-
-// bell (Rainbow): climbing plays a melody. every step up is the next note of whatever
-// chord the music is on, three octaves of it; a step down goes back one.
-function stairNote(){ var n=stair%9, ch=chordNow()[1]; return ch[n%3]*Math.pow(2,Math.floor(n/3)); }
-function stairStep(by: number){ sameRun(); stair=Math.max(0,stair+by); return stairNote(); }
+// every voice plays the same sound for the same move: one jump sound per skin, never a tune.
+// (an experiment had Rainbow climb a melody and Gold/Galaxy shift pitch; it sounded like music.)
 function bell(f: number, vol: number, delay?: number){ tone(f,0.42,{vol:vol,delay:delay}); tone(f*2,0.2,{vol:vol*0.3,delay:delay}); }
 
-// coin (Gold): each landing dings a semitone higher while you keep climbing; a step down resets it
-function ding(){ var f=988*Math.pow(2,Math.min(streak,12)/12); tone(f,0.16,{type:"square",vol:0.03}); tone(f*1.5,0.28,{vol:0.05,delay:0.06}); }
+// coin (Gold): a coin ding on landing
+function ding(){ tone(988,0.16,{type:"square",vol:0.03}); tone(1482,0.28,{vol:0.05,delay:0.06}); }
 
 // airy (Ghost): breathy, and every sound comes back once as a faint echo
 function echo(fn: (delay: number, vol: number) => void){ fn(0,1); fn(0.17,0.32); }
-
-// chime (Galaxy): high notes from the chord the music is on
-function chordTone(oct: number){ var ch=chordNow()[1]; return ch[(Math.random()*3)|0]*oct; }
 
 // glass (Diamond): a few high tinkles, for breaking ice
 function tinkle(n: number, delay: number){ for(var i=0;i<n;i++) tone(2400+Math.random()*2200,0.09,{vol:0.03,delay:delay+0.05*i+Math.random()*0.03}); }
@@ -161,20 +151,17 @@ const VOICES: Record<string, Record<string, Fn>>={
     air:    function(){ tone(880,0.04,{type:"square",vol:0.04}); tone(1320,0.05,{type:"square",vol:0.035,delay:0.045}); },
     land:   function(){ tone(110,0.04,{type:"square",vol:0.05}); noise(0.02,{type:"highpass",f:5000,vol:0.04}); },
   },
-  // Gold: the normal jumps, but coins on landing that climb in pitch
+  // Gold: the normal jumps, and a coin on landing
   coin: {
-    jump:   function(){ sameRun(); streak++; SFX.jump(); },
-    launch: function(){ sameRun(); streak+=2; SFX.launch(); },
-    drop:   function(){ sameRun(); streak=0; SFX.drop(); },
-    land:   function(){ sameRun(); ding(); },
+    land:   function(){ ding(); },
   },
-  // Galaxy: chimes from the current chord; the music gets a celesta (musicTick)
+  // Galaxy: a celesta chime; the music gets a celesta too (musicTick)
   chime: {
-    jump:   function(){ var f=chordTone(4); tone(f,0.4,{vol:0.045}); tone(f*2,0.2,{type:"triangle",vol:0.012}); },
-    drop:   function(){ tone(chordTone(2),0.35,{vol:0.04}); },
-    launch: function(){ var f=chordTone(4); tone(f,0.4,{vol:0.045}); tone(f*1.5,0.4,{vol:0.04,delay:0.08}); },
-    air:    function(){ var ch=chordNow()[1]; ch.forEach(function(f,i){ tone(f*4,0.3,{vol:0.035,delay:0.05*i}); }); },
-    land:   function(){ tone(chordTone(8),0.25,{vol:0.02}); tone(140,0.05,{to:95,vol:0.07}); },
+    jump:   function(){ tone(1319,0.4,{vol:0.045}); tone(2637,0.2,{type:"triangle",vol:0.012}); },
+    drop:   function(){ tone(659,0.35,{vol:0.04}); },
+    launch: function(){ tone(1319,0.4,{vol:0.045}); tone(1976,0.4,{vol:0.04,delay:0.08}); },
+    air:    function(){ tone(1568,0.3,{vol:0.035}); tone(2093,0.3,{vol:0.03,delay:0.05}); },
+    land:   function(){ tone(2637,0.25,{vol:0.02}); tone(140,0.05,{to:95,vol:0.07}); },
   },
   // Diamond: glassy pings, and fragile tiles crack and shatter like ice
   glass: {
@@ -186,12 +173,12 @@ const VOICES: Record<string, Record<string, Fn>>={
     crack:  function(){ noise(0.05,{type:"highpass",f:6500,vol:0.12}); tone(3200,0.06,{to:2600,vol:0.04}); },
     crumble:function(){ noise(0.35,{type:"highpass",f:5000,to:2500,vol:0.12}); tinkle(5,0.04); },
   },
-  // Rainbow: see stairStep
+  // Rainbow: a ringing bell
   bell: {
-    jump:   function(){ bell(stairStep(1),0.085); },
-    launch: function(){ bell(stairStep(1),0.08); bell(stairStep(1),0.08,0.07); },   // a spring spans two steps
-    drop:   function(){ bell(stairStep(-1),0.05); },
-    air:    function(){ var f=stairNote(); tone(f*2,0.3,{vol:0.05}); tone(f*3,0.25,{vol:0.03,delay:0.05}); noise(0.1,{f:5000,to:8000,q:3,vol:0.03}); },
+    jump:   function(){ bell(1047,0.085); },
+    launch: function(){ bell(1047,0.08); bell(1568,0.07,0.07); },
+    drop:   function(){ bell(784,0.05); },
+    air:    function(){ tone(2093,0.3,{vol:0.05}); tone(3136,0.25,{vol:0.03,delay:0.05}); noise(0.1,{f:5000,to:8000,q:3,vol:0.03}); },
     land:   function(){ tone(140,0.05,{to:95,vol:0.09}); },
   },
 };
