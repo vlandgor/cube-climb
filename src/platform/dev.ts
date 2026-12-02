@@ -2,11 +2,13 @@ import { GS } from "../core/state";
 
 // ---------------------------------------------------------------------------
 // DEV CHANNEL — the build on GitHub Pages that the "Cube Climb Dev" app loads. The
-// "Dev web build" workflow builds it with VITE_CHANNEL=dev and VITE_COMMIT=<sha>.
+// "Dev web build" workflow builds it on every push to any branch, with VITE_CHANNEL=dev,
+// VITE_COMMIT=<sha> and VITE_BRANCH=<branch>; the newest push is what Dev runs.
 // Every other build (the Play app, npm run dev) leaves IS_DEV false and this does nothing.
 // ---------------------------------------------------------------------------
 export const IS_DEV = import.meta.env.VITE_CHANNEL === "dev";
 const COMMIT = String(import.meta.env.VITE_COMMIT || "local").slice(0, 7);
+const BRANCH = String(import.meta.env.VITE_BRANCH || "");
 
 // a cold start always fetches the newest page. this covers the other case: the app was in
 // the background and is brought back while a newer build is live.
@@ -23,9 +25,9 @@ function checkForUpdate(){
 
 export function initDev(){
   if(!IS_DEV) return;
-  // which commit is running, on the main menu only
+  // which branch and commit is running, on the main menu only
   var tag = document.createElement("div");
-  tag.textContent = "DEV · " + COMMIT;
+  tag.textContent = "DEV · " + (BRANCH ? BRANCH + " · " : "") + COMMIT;
   tag.style.cssText = "position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));"
     + "text-align:center;font:11px ui-monospace,monospace;opacity:.45;pointer-events:none";
   var menu = document.getElementById("sMenu");

@@ -74,11 +74,14 @@ A second app for testing on a phone. It's named **Cube Climb Dev**
 confused with it. Instead of the bundled game it loads the newest build from
 **https://vlandgor.github.io/cube-climb/**:
 
-- Every push to `main` redeploys that page (`.github/workflows/dev-web.yml`). The next
-  time the app opens, it runs the new commit; no reinstall needed. If it was only in the
-  background, it reloads on resume when a newer build is live, but only on the main menu,
-  never mid-run.
-- The main menu shows `DEV · <commit>`, so you can see which build is running.
+- Every push, to **any branch**, redeploys that page (`.github/workflows/dev-web.yml`),
+  so a feature branch can be tried on the phone before it's merged. The most recent push
+  wins. The next time the app opens, it runs the new commit; no reinstall needed. If it was
+  only in the background, it reloads on resume when a newer build is live, but only on the
+  main menu, never mid-run.
+- To put a branch back on Dev without a new commit: Actions → *Dev web build* → *Run
+  workflow*, and pick the branch.
+- The main menu shows `DEV · <branch> · <commit>`, so you can see which build is running.
 - Test ads only: Google's sample AdMob app ID (`android/app/src/dev/res/values/strings.xml`)
   and test interstitial unit (`ADS.adUnitId` picks it when `VITE_CHANNEL=dev`).
 - Offline, it shows a small "Retry" page instead of the game.
