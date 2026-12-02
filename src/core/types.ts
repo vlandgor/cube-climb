@@ -96,4 +96,5 @@ export interface Save {
   music?: number;
   djDone?: number;
   lang?: string;        // chosen language code; absent = follow the device
+  stats?: Record<string, number>;   // lifetime counters for skin goals: frag, bats, rockets, steps
 }

@@ -10,6 +10,7 @@ import { $, show } from "../ui/dom";
 import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
+import { bankSteps } from "../ui/skins";
 import { grow, newTip } from "../world/generate";
 import { addPlat, waysUp } from "../world/grid";
 import type { Plat } from "../core/types";
@@ -93,6 +94,7 @@ export function doRevive(){
 }
 export function endRun(){                            // the run is really over: results
   GS.offerOn=false;
+  bankSteps();
   var isNew = GS.best>runPrevBest && GS.best>0;
   $("overWhy").textContent=t(("death."+GS.deathWhy) as Key);
   $("overH").textContent=String(GS.best);

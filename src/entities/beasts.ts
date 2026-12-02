@@ -3,13 +3,15 @@ import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { die } from "../game/sim";
 import { onScreen, zoom } from "../render/camera";
-import { sched } from "../world/difficulty";
+import { darkness, sched } from "../world/difficulty";
 import { waysUp } from "../world/grid";
 import type { Plat } from "../core/types";
+import { addStat } from "../ui/skins";
 
 // ---------------------------------------------------------------------------
 // MORE ENEMIES, each a different kind of threat from the walker:
-//   SWOOPER  a bat. a dashed line flashes across a row, then it dives across it.
+//   SWOOPER  a bat, only in the lights-out zones. a dashed line flashes across a row,
+//            then it dives across it.
 //            timing: be in the air, or on another row, when it passes.
 //   SLEEPER  dozes on a branch above a fork. land next to it and it wakes, winds up,
 //            and lunges onto the tile you're on. keep moving and it can't catch you.
@@ -54,9 +56,9 @@ function lesson(key: string){ return P.teach && !GS.taught[key]; }
 function trySwoop(){
   if(!P.swoop || !GS.pl.ground || !GS.pl.p || BE.swoops.length || GS.gt<BE.swoopNext) return;
   var gy=GS.pl.p.gy;
-  if(gy<P.swoopStart*P.pace) return;
+  if(darkness(gy)<0.5) return;                       // bats live in the dark
   BE.swoopNext=GS.gt+P.swoopGap/1000*(0.7+Math.random()*0.6);
-  var c = lesson("swoop") ? 1 : sched(gy,P.swoopStart,P.swoopFull,P.swoopChance,P.swoopMax,1);
+  var c = lesson("swoop") ? 1 : P.swoopChance;
   if(Math.random()>=c) return;
   GS.taught.swoop=1;
   // the row you're about to climb into: one or two steps up
@@ -75,7 +77,11 @@ function updateSwoops(dt: number){
       continue;
     }
     w.x+=w.dir*sp*dt;
-    if((w.dir>0 && w.x>GS.camX+half) || (w.dir<0 && w.x<GS.camX-half)){ BE.swoops.splice(i,1); continue; }
+    if((w.dir>0 && w.x>GS.camX+half) || (w.dir<0 && w.x<GS.camX-half)){
+      BE.swoops.splice(i,1);
+      if(GS.state==="play") addStat("bats");             // it flew past you: one dodged
+      continue;
+    }
     // the bat flies at cube height above its row
     if(GS.state==="play" && !GS.rocket && touches(w.x, w.y+SZ()*0.25, 0.9)){ die("caught"); return; }
   }

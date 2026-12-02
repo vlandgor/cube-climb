@@ -6,7 +6,7 @@ import { noteLanding } from "./run";
 import { curSkin } from "../render/skins";
 import { spawnBurst } from "../render/burst";
 import { syncPad } from "../ui/pad";
-import { checkUnlocks } from "../ui/skins";
+import { addStat, checkUnlocks } from "../ui/skins";
 import { waysUp } from "../world/grid";
 import { calmRows } from "../world/tiles";
 import { clearBeasts } from "../entities/beasts";
@@ -47,6 +47,7 @@ export function launchRocket(q: Plat){
   GS.pl.ground=false; GS.pl.p=null; GS.pl.vx=0; GS.pl.vy=0; GS.pl.boost=0; GS.pl.gapTo=null;
   GS.pl.sq=1.3;
   sfx("rocket");
+  addStat("rockets");
   syncPad();
 }
 

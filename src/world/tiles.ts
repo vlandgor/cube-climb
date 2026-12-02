@@ -2,6 +2,7 @@ import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { syncPad } from "../ui/pad";
+import { addStat } from "../ui/skins";
 import { adjHole, isTipPlat, key, makeHole, removePlat } from "./grid";
 import type { Plat } from "../core/types";
 
@@ -13,6 +14,7 @@ export function breakPlat(q: Plat){
   var i=GS.plats.indexOf(q); if(i>=0) GS.plats.splice(i,1);
   makeHole(q);                     // gone for good; nothing regrows here
   sfx("crumble");
+  addStat("frag");                 // only your landings light a fuse, so every break is yours
   for(i=0;i<2;i++){
     GS.debris.push({x:q.x+(i?1:-1)*P.platW*0.25, y:q.y, w:P.platW*0.5,
                  vx:(i?1:-1)*(30+Math.random()*40), vy:-20-Math.random()*40,

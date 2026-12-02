@@ -3,12 +3,14 @@ import { IS_DEV } from "../platform/dev";
 
 // ---------------------------------------------------------------------------
 // SKINS — cosmetic only: a skin changes how the climb looks and sounds, never how it
-// plays. unlocked by reaching a height in a single run. none use the walker's red or
+// plays. unlocked by a goal: a height in one run, or a lifetime count (cracked tiles
+// broken, bats dodged, rockets ridden, steps climbed over all runs). none use the walker's red or
 // the faller's cream, so a cube is never misread at speed.
 // ---------------------------------------------------------------------------
 export interface Skin {
   id: string;           // also its name key: skin.<id>
-  req: number;          // height to reach in one run to unlock it
+  req: number;          // the goal's target: a height in one run, or a lifetime count
+  goal?: string;        // what req counts: absent = height in one run; frag | bats | rockets | steps
   trail?: string;       // afterimage while airborne: ghost | stars | rainbow
   burst: string;        // particles on landing (render/burst.ts)
   paint?: string;       // how plain tiles you've stood on look (render/paint.ts)
@@ -18,11 +20,11 @@ export interface Skin {
 export const SKINS: Skin[]=[
   {id:"classic", req:0,    burst:"dust"},
   {id:"shades",  req:25,   paint:"neon", voice:"lofi", burst:"ring"},
-  {id:"grape",   req:50,   paint:"splat", voice:"bloop", squish:0.5, burst:"drops"},
-  {id:"ghost",   req:100,  trail:"ghost", paint:"footprints", voice:"airy", burst:"wisps"},
+  {id:"grape",   req:100,  goal:"frag", paint:"splat", voice:"bloop", squish:0.5, burst:"drops"},
+  {id:"ghost",   req:25,   goal:"bats", trail:"ghost", paint:"footprints", voice:"airy", burst:"wisps"},
   {id:"robot",   req:150,  paint:"circuit", voice:"chip", burst:"bits"},
-  {id:"gold",    req:250,  paint:"gold", voice:"coin", burst:"coins"},
-  {id:"galaxy",  req:400,  trail:"stars", paint:"constellation", voice:"chime", burst:"stars"},
+  {id:"gold",    req:3000, goal:"steps", paint:"gold", voice:"coin", burst:"coins"},
+  {id:"galaxy",  req:3,    goal:"rockets", trail:"stars", paint:"constellation", voice:"chime", burst:"stars"},
   {id:"rainbow", req:600,  trail:"rainbow", paint:"rainbow", voice:"bell", burst:"confetti"},
   {id:"diamond", req:1000, paint:"crystal", voice:"glass", burst:"shards"}
 ];
