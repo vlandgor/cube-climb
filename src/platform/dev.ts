@@ -11,15 +11,21 @@ export const IS_DEV = import.meta.env.VITE_CHANNEL === "dev";
 const COMMIT = String(import.meta.env.VITE_COMMIT || "local").slice(0, 7);
 const BRANCH = String(import.meta.env.VITE_BRANCH || "");
 
-// a cold start always fetches the newest page. this covers the other case: the app was in
-// the background and is brought back while a newer build is live.
+// GitHub Pages lets browsers cache the page for up to 10 minutes, so a fresh deploy can
+// open as the previous build. on start and on resume, ask for version.json (never cached);
+// if a newer commit is live, reload with ?v=<commit>, which the cache has never seen.
+// a guard stops a reload loop if Pages itself is still serving the old build.
 function checkForUpdate(){
-  fetch("./version.json", { cache: "no-store" })
+  fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(v: { commit?: string } | null){
       if(!v || !v.commit || v.commit.slice(0, 7) === COMMIT) return;
       if(GS.state !== "menu") return;          // never drop a run; the next resume checks again
-      location.reload();
+      var tried = "";
+      try{ tried = sessionStorage.getItem("devReload") || ""; }catch(e){}
+      if(tried === v.commit) return;           // already tried this one: don't loop
+      try{ sessionStorage.setItem("devReload", v.commit); }catch(e){}
+      location.replace(location.pathname + "?v=" + v.commit.slice(0, 7));
     })
     .catch(function(){});                      // offline: keep playing this build
 }
@@ -41,4 +47,5 @@ export function initDev(){
 
   var App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if(App && App.addListener) App.addListener("resume", checkForUpdate);
+  checkForUpdate();                          // a cold start can come from the cache too
 }
