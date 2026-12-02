@@ -14,7 +14,7 @@
     <div id="hud">
       <div class="chip"><b id="hH">0</b><span data-i18n="hud.height">height</span></div>
       <div class="chip"><b id="hB">0</b><span data-i18n="hud.best">best</span></div>
-      <div class="chip"><b id="hP">0%</b><span data-i18n="hud.danger">danger</span></div>
+      <div class="chip"><b id="hP">0%</b><span id="hPl" data-i18n="hud.danger">danger</span></div>
     </div>
     <button class="hbtn" id="gear" aria-label="Tuning">⚙</button>
     <button class="hbtn" id="pauseBtn" aria-label="Pause">❚❚</button>
@@ -109,6 +109,10 @@
     <div class="row"><label>Ride speed (per 5 rows)</label><input type="range" id="pElevD" min="150" max="1200" step="50"><output id="oElevD"></output></div>
     <div class="row"><label>Cooldown after a ride</label><input type="range" id="pElevK" min="0" max="4000" step="100"><output id="oElevK"></output></div>
     <div class="q">both ends go inert, so two elevators can't ping-pong you</div>
+    <div class="row"><label>Shield pickups</label><input type="checkbox" id="pShd" checked></div>
+    <div class="q">from height 60: the next 25 rows turn calm, no hazards or walkers</div>
+    <div class="row"><label>Rocket pickups</label><input type="checkbox" id="pRkt" checked></div>
+    <div class="q">rare, from height 120: blasts you about 50 rows up, landing on safe ground</div>
     <div class="row"><label>Spring tiles</label><input type="checkbox" id="pSpr" checked></div>
     <div class="q">your next jump covers two steps instead of one</div>
     <div class="row"><label>Spring chance when it unlocks</label><input type="range" id="pSprC" min="0" max="0.4" step="0.01"><output id="oSprC"></output></div>

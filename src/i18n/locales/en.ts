@@ -11,6 +11,7 @@ export const en = {
   "hud.height": "height",
   "hud.best": "best",
   "hud.danger": "danger",
+  "hud.safe": "safe",
   "pad.none": "void",
 
   // main menu
@@ -66,6 +67,10 @@ export const en = {
   "skins.selected": "Selected",
   "skins.wear": "Tap to wear",
   "skins.reach": "Reach {n}",
+  "skins.goal.frag": "Break tiles",
+  "skins.goal.bats": "Dodge bats",
+  "skins.goal.rockets": "Ride rockets",
+  "skins.goal.steps": "Total steps",
   "skins.unknown": "???",
   "skin.classic": "Classic",
   "skin.shades": "Shades",

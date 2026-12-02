@@ -6,6 +6,7 @@ import { beginRun, reset } from "../game/run";
 import { save, writeSave } from "../storage/save";
 import { syncPad } from "./pad";
 import { key } from "../world/grid";
+import { clearBeasts } from "../entities/beasts";
 
 // TUNING PANEL — every slider and switch is bound to a field of P and applies live.
 // spacing changes rescale the structure in place — the run is never thrown away
@@ -20,15 +21,15 @@ function rescale(osx: number, osy: number){
   }
   GS.pl.x*=rx; GS.pl.y*=ry; GS.maxY*=ry; GS.camX*=rx; GS.camY*=ry;
   if(GS.pl.ground && GS.pl.p){ GS.pl.x=GS.pl.p.x; GS.pl.y=GS.pl.p.y; }
-  if(GS.ride){ GS.ride.from*=ry; GS.ride.to*=ry; }
-  GS.foes=[]; GS.critters=[];                          // in-flight creatures don't survive a rescale
+  if(GS.ride){ GS.ride.from*=ry; GS.ride.to*=ry; GS.ride.y*=ry; }
+  GS.foes=[]; GS.critters=[]; clearBeasts();           // in-flight creatures don't survive a rescale
   for(i=0;i<GS.debris.length;i++){ GS.debris[i].x*=rx; GS.debris[i].y*=ry; }
   syncPad();
 }
 export function initTuning(){
   function bind(id: string, pk: keyof Params, out?: string | null, fmt?: ((v: any) => string) | null, restart?: boolean, re?: boolean){
     // a control edits one field of P; checkboxes hold booleans, sliders numbers
-    var T=P as Record<keyof Params, number | boolean>;
+    var T=P as unknown as Record<keyof Params, number | boolean>;
     var el=$<HTMLInputElement>(id), o=out?$(out):null;
     if(el.type==="checkbox"){ el.checked=T[pk] as boolean;
       el.addEventListener("change",function(){T[pk]=el.checked; if(re) reset(); syncPad();});
@@ -55,7 +56,7 @@ bind("pElev","elev");
 bind("pElevC","elevChance","oElevC",function(v){return Math.round(v*100)+"%";});
 bind("pElevD","elevMs","oElevD",function(v){return v+"ms";});
 bind("pElevK","elevCool","oElevK",function(v){return v+"ms";});
-bind("pSpr","spring"); bind("pRat","ratchet");
+bind("pSpr","spring"); bind("pRat","ratchet"); bind("pRkt","rocket"); bind("pShd","shield");
 bind("pSprC","springChance","oSprC",function(v){return Math.round(v*100)+"%";});
 bind("pRatC","ratchetChance","oRatC",function(v){return Math.round(v*100)+"%";});
 bind("pDn","downOnly");

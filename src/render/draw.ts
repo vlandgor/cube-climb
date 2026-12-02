@@ -1,4 +1,4 @@
-import { GS } from "../core/state";
+import { GS, riding } from "../core/state";
 import { $ } from "../ui/dom";
 import { P } from "../config/params";
 import { djHint, drawHint, ghostAt } from "../game/airLesson";
@@ -10,7 +10,9 @@ import { drawPath, paintTile } from "./paint";
 import { drawBursts } from "./burst";
 import { allBest } from "../storage/save";
 import { syncPad } from "../ui/pad";
-import { danger } from "../world/difficulty";
+import { danger, darkness } from "../world/difficulty";
+import { BE } from "../entities/beasts";
+import { t } from "../i18n";
 import { deathY, waysUp } from "../world/grid";
 import { cooling, isElev } from "../world/tiles";
 import type { Plat } from "../core/types";
@@ -29,7 +31,7 @@ export function draw(){
   if(dy>halfH) tgtY=GS.pl.y-halfH;
   else if(dy<-halfH) tgtY=GS.pl.y+halfH;
 
-  var falling = !GS.pl.ground && !GS.ride && GS.pl.vy<0;
+  var falling = !GS.pl.ground && !riding() && !GS.rocket && GS.pl.vy<0;
   if(falling) tgtY -= Math.min(GS.H*0.3/z, -GS.pl.vy*P.look);
 
   var tgtX=GS.camX, dx=GS.pl.x-GS.camX;
@@ -70,7 +72,7 @@ export function draw(){
   for(var i=0;i<GS.plats.length;i++){
     var q=GS.plats[i];
     var isLift = GS.ride && GS.ride.lift===q;
-    var Y=sy(isLift?GS.pl.y:q.y), X=sx(q.x);
+    var Y=sy(isLift?GS.ride!.y:q.y), X=sx(q.x);
     if(Y<-GS.H||Y>2*GS.H||X<-GS.W||X>2*GS.W) continue;
     var fork = P.junc && waysUp(q)>1;
     var elev=isElev(q);
@@ -119,6 +121,7 @@ export function draw(){
         ctx.closePath(); ctx.fill();
       }
     }
+    if(q.shd || q.rkt) drawPickup(q, X, Y);
     if(q.spr || q.rat || q.dn){       // spring: double chevron. ratchet / down-only: arrow + bar
       ctx.fillStyle="rgba(10,24,20,.72)";
       var ay=Y+P.platH*0.5, ah2=P.platH*0.3, aw2=P.platH*0.46;
@@ -212,6 +215,8 @@ export function draw(){
     ctx.globalAlpha=1;
   }
 
+  drawBeasts(sx,sy,fs);
+
   // the faller: cream cube, wide round eyes. a streak while it drops, a squash on landing.
   for(var ci=0;ci<GS.critters.length;ci++){
     var cr=GS.critters[ci], CX=sx(cr.x), CY=sy(cr.y), csq=Math.max(0,cr.sq);
@@ -262,11 +267,15 @@ export function draw(){
 
   var s=Math.min(P.platW*0.5,26), sq=Math.max(0,GS.pl.sq), sqk=sk.squish||0.28;
   var w=s*(1+sqk*sq), h=s*(1-sqk*sq);
-  if(sk.squish && !GS.pl.ground && !GS.ride){      // squishy skins also stretch with speed in the air
+  if(sk.squish && !GS.pl.ground && !riding() && !GS.rocket){      // squishy skins also stretch with speed in the air
     var st=Math.min(1,Math.abs(GS.pl.vy)/1100)*(sk.squish-0.28); w*=1-st; h*=1+st;
   }
   var shake = GS.reject>0 ? Math.sin(GS.reject*90)*5 : 0;
   var X=sx(GS.pl.x)+shake, Y=sy(GS.pl.y);
+  if(Math.round(GS.pl.y/P.stepY)<=GS.shieldTo){   // shield: a soft bubble around the cube
+    ctx.strokeStyle="rgba(130,190,255,"+(0.45+0.2*Math.sin(GS.now*5))+")"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(X,Y-s*0.5,s*1.05,0,6.3); ctx.stroke();
+  }
 
   // skin trails: afterimages, stars or rainbow, laid down while airborne
   if(sk.trail){
@@ -295,16 +304,136 @@ export function draw(){
   }
   ctx.globalAlpha=1;
 
+  drawDark(sx,sy,s);
+
   ctx.restore();                                 // back to screen space
   if(hint) drawHint(hint);
   if(GS.flash>0){ ctx.fillStyle="rgba(255,107,107,"+(GS.flash*0.3)+")"; ctx.fillRect(0,0,GS.W,GS.H); GS.flash-=0.03; }
 
   $("hH")!.textContent=String(Math.max(0,Math.round(GS.pl.y/P.stepY)));
   $("hB")!.textContent=String(allBest());      // all-time best, live
-  var dz=danger(Math.max(0,Math.round(GS.pl.y/P.stepY)));
-  var hp=$("hP")!;
-  hp.textContent=Math.round(dz*100)+"%";
-  hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+  var row=Math.max(0,Math.round(GS.pl.y/P.stepY)), safeLeft=GS.shieldTo-row;
+  var hp=$("hP")!, safe=safeLeft>=0 && GS.state==="play";
+  if(safe!==hudSafe){ hudSafe=safe; $("hPl").textContent=t(safe ? "hud.safe" : "hud.danger"); }
+  if(safe){ hp.textContent="🛡 "+safeLeft; hp.style.color="#82beff"; }
+  else{
+    var dz=danger(row);
+    hp.textContent=Math.round(dz*100)+"%";
+    hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+  }
 }
+// LIGHTS OUT: darkness everywhere except a soft glow around the cube. hazards and enemies
+// keep a faint glow of their own, and the death line stays visible, so it's hard, not unfair.
+function drawDark(sx: (x: number) => number, sy: (y: number) => number, s: number){
+  var d=darkness(GS.pl.y/P.stepY);
+  if(d<=0.001) return;
+  var cx=sx(GS.pl.x), cy=sy(GS.pl.y)-s*0.5, R=P.darkR*(1+0.03*Math.sin(GS.now*3));
+  var g=ctx.createRadialGradient(cx,cy,R*0.35,cx,cy,R);
+  g.addColorStop(0,"rgba(4,6,10,0)");
+  g.addColorStop(1,"rgba(4,6,10,"+(0.97*d)+")");
+  ctx.fillStyle=g; ctx.fillRect(-GS.W*2,-GS.H*2,GS.W*5,GS.H*5);
+
+  var a=d*(0.45+0.15*Math.sin(GS.now*4));
+  for(var i=0;i<GS.plats.length;i++){                   // hazards glow faintly through the dark
+    var q=GS.plats[i], X=sx(q.x), Y=sy(q.y);
+    if(Y<-GS.H||Y>2*GS.H||X<-GS.W||X>2*GS.W) continue;
+    var col = q.spk ? "240,96,96" : q.frag ? "214,150,110" : q.dn ? "150,118,240" : q.rat ? "96,200,210"
+            : q.rkt ? "255,150,60" : q.shd ? "120,180,255" : null;
+    if(!col) continue;
+    ctx.strokeStyle="rgba("+col+","+a+")"; ctx.lineWidth=1.5;
+    rr(X-P.platW/2,Y,P.platW,P.platH,4); ctx.stroke();
+  }
+  var eyes=function(x: number, y: number, c: string){
+    ctx.fillStyle="rgba("+c+","+(d*0.8)+")";
+    ctx.fillRect(sx(x)-s*0.22,sy(y)-s*0.64,3,3); ctx.fillRect(sx(x)+s*0.12,sy(y)-s*0.64,3,3);
+  };
+  for(i=0;i<GS.foes.length;i++) eyes(GS.foes[i].x,GS.foes[i].y,"255,120,130");
+  for(i=0;i<BE.sleepers.length;i++) eyes(BE.sleepers[i].x,BE.sleepers[i].y,"160,230,170");
+  for(i=0;i<BE.swoops.length;i++) if(BE.swoops[i].st==="warn"){       // its warning line too
+    var wy=sy(BE.swoops[i].y)-s*0.75;
+    ctx.strokeStyle="rgba(200,130,255,"+(0.6*d)+")"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
+    ctx.beginPath(); ctx.moveTo(-GS.W,wy); ctx.lineTo(2*GS.W,wy); ctx.stroke(); ctx.setLineDash([]);
+  }
+  for(i=0;i<BE.swoops.length;i++) if(BE.swoops[i].st==="fly") eyes(BE.swoops[i].x,BE.swoops[i].y+s*0.4,"255,221,102");
+  if(P.showLine){                                       // the death line stays visible
+    var dl=sy(deathY());
+    ctx.strokeStyle="rgba(255,107,107,"+(0.45*d)+")"; ctx.setLineDash([8,7]); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(-GS.W,dl); ctx.lineTo(2*GS.W,dl); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
+// the new enemies. swooper: a dark bat;
+// sleeper: a green cube with closed eyes and a "z", wide-eyed when awake.
+function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: number){
+  for(var i=0;i<BE.swoops.length;i++){
+    var w=BE.swoops[i], Y=sy(w.y)-fs*0.75;
+    if(w.st==="warn"){                                  // the row it will cross
+      var pl=0.5+0.5*Math.sin(GS.gt*30);
+      ctx.strokeStyle="rgba(200,130,255,"+(0.5+0.5*pl)+")"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
+      ctx.beginPath(); ctx.moveTo(-GS.W,Y); ctx.lineTo(2*GS.W,Y); ctx.stroke(); ctx.setLineDash([]);
+      var ex=w.dir>0 ? 14 : GS.W-14;                    // an arrow on the side it comes from
+      ctx.fillStyle="rgba(210,150,255,"+(0.5+0.5*pl)+")";
+      ctx.beginPath(); ctx.moveTo(ex+w.dir*10,Y); ctx.lineTo(ex-w.dir*4,Y-8); ctx.lineTo(ex-w.dir*4,Y+8); ctx.fill();
+      continue;
+    }
+    var X=sx(w.x), flap=Math.sin(GS.gt*40)*fs*0.45;
+    ctx.fillStyle="#3b2a55";
+    ctx.beginPath(); ctx.moveTo(X-fs*0.25,Y); ctx.lineTo(X-fs*1.1,Y-flap); ctx.lineTo(X-fs*0.7,Y+fs*0.15); ctx.lineTo(X-fs*0.4,Y+fs*0.05); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(X+fs*0.25,Y); ctx.lineTo(X+fs*1.1,Y-flap); ctx.lineTo(X+fs*0.7,Y+fs*0.15); ctx.lineTo(X+fs*0.4,Y+fs*0.05); ctx.fill();
+    ctx.fillStyle="#5a3f80"; ctx.beginPath(); ctx.arc(X,Y,fs*0.38,0,6.3); ctx.fill();
+    ctx.fillStyle="#ffdd66"; ctx.fillRect(X-fs*0.18,Y-fs*0.12,3,3); ctx.fillRect(X+fs*0.08,Y-fs*0.12,3,3);
+  }
+  for(i=0;i<BE.sleepers.length;i++){
+    var z=BE.sleepers[i], ZX=sx(z.x), ZY=sy(z.y), awake=z.st!=="sleep";
+    var shake = z.st==="wake" ? Math.sin(GS.gt*70)*2.5 : 0;
+    ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(ZX,ZY+3,fs*0.5,3.5,0,0,6.3); ctx.fill();
+    var breathe = awake ? 0 : Math.sin(GS.gt*2.2)*1.5;
+    ctx.fillStyle = z.st==="wake" ? "#e0a030" : "#4fae6a";
+    rr(ZX-fs/2+shake,ZY-fs-breathe,fs,fs+breathe,6); ctx.fill();
+    ctx.fillStyle="#123a1e";
+    if(!awake){
+      ctx.fillRect(ZX-fs*0.28,ZY-fs*0.5,7,2); ctx.fillRect(ZX+fs*0.06,ZY-fs*0.5,7,2);
+      var zt=(GS.gt*0.8+i*0.37)%1;                      // a drifting "z"
+      ctx.fillStyle="rgba(200,240,210,"+(1-zt)+")"; ctx.font="bold "+(10+zt*6)+"px system-ui,sans-serif";
+      ctx.textAlign="center"; ctx.fillText("z",ZX+fs*0.5+zt*8,ZY-fs-4-zt*18);
+    }else{
+      ctx.beginPath(); ctx.arc(ZX-fs*0.2+shake,ZY-fs*0.55,3.4,0,6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(ZX+fs*0.2+shake,ZY-fs*0.55,3.4,0,6.3); ctx.fill();
+      if(z.st==="wake"){ ctx.fillStyle="rgba(255,190,80,.95)"; ctx.font="bold 15px system-ui,sans-serif";
+        ctx.textAlign="center"; ctx.fillText("!",ZX,ZY-fs-8); }
+    }
+  }
+}
+// a pickup floating above its tile, bobbing, with a soft glow: rocket (orange) or shield (blue)
+function drawPickup(q: Plat, X: number, Y: number){
+  var bob=Math.sin(GS.now*3+q.gx)*3, cy=Y-20+bob, r=11;
+  var col=q.rkt ? "255,150,60" : "120,180,255";
+  ctx.fillStyle="rgba("+col+","+(0.18+0.08*Math.sin(GS.now*5))+")";
+  ctx.beginPath(); ctx.arc(X,cy,r+5,0,6.3); ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.25)";                // shadow on the tile
+  ctx.beginPath(); ctx.ellipse(X,Y+1,8-bob*0.5,2,0,0,6.3); ctx.fill();
+  if(q.rkt){
+    var h=r*1.7, w=r*0.55;
+    if(Math.sin(GS.now*30)>-0.3){                 // flickering flame
+      ctx.fillStyle="rgba(255,210,90,.9)";
+      ctx.beginPath(); ctx.moveTo(X-w*0.5,cy+h*0.45); ctx.lineTo(X,cy+h*0.45+5+Math.random()*3); ctx.lineTo(X+w*0.5,cy+h*0.45); ctx.fill();
+    }
+    ctx.fillStyle="rgba(255,120,60,1)";
+    ctx.beginPath(); ctx.moveTo(X,cy-h*0.55);       // nose, body, fins
+    ctx.quadraticCurveTo(X+w,cy-h*0.25,X+w,cy+h*0.2); ctx.lineTo(X+w*1.7,cy+h*0.5); ctx.lineTo(X-w*1.7,cy+h*0.5);
+    ctx.lineTo(X-w,cy+h*0.2); ctx.quadraticCurveTo(X-w,cy-h*0.25,X,cy-h*0.55); ctx.fill();
+    ctx.fillStyle="rgba(255,240,220,.95)";
+    ctx.beginPath(); ctx.arc(X,cy-h*0.08,w*0.45,0,6.3); ctx.fill();   // window
+  }else{
+    var sw=r*1.5, sh=r*1.8, top=cy-sh*0.5;
+    ctx.fillStyle="rgba(120,180,255,1)";
+    ctx.beginPath(); ctx.moveTo(X-sw*0.5,top); ctx.lineTo(X+sw*0.5,top);
+    ctx.lineTo(X+sw*0.5,top+sh*0.45); ctx.quadraticCurveTo(X+sw*0.45,top+sh*0.8,X,top+sh);
+    ctx.quadraticCurveTo(X-sw*0.45,top+sh*0.8,X-sw*0.5,top+sh*0.45); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(230,242,255,.9)";
+    ctx.fillRect(X-1.2,top+sh*0.18,2.4,sh*0.55); ctx.fillRect(X-sw*0.28,top+sh*0.34,sw*0.56,2.4);
+  }
+}
+var hudSafe=false;                                // the danger chip shows the shield's rows while it lasts
 export function rr(x: number, y: number, w: number, h: number, r: number){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
   ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}

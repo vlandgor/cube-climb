@@ -4,7 +4,7 @@ import { rnd } from "../core/math";
 import { markTurn } from "../entities/walker";
 import { sched } from "./difficulty";
 import { addPlat, adjHole, deathY, dnOK, fallAt, fragOK, isHole, isTipPlat, key, nearObstacle, removePlat, waysUp } from "./grid";
-import { clearShaft } from "./tiles";
+import { clearShaft, shielded } from "./tiles";
 import type { Plat, Tip } from "../core/types";
 import type { Params } from "../config/params";
 
@@ -16,7 +16,7 @@ import type { Params } from "../config/params";
 // blocker, so one air jump always clears it.
 function gapOK(j: Plat){
   if(j.v || j===GS.pl.p || j.turn || j.merge || isTipPlat(j)) return false;
-  if(j.frag || j.spr || j.rat || j.dn || j.spk || j.eseed) return false;
+  if(j.frag || j.spr || j.rkt || j.shd || j.rat || j.dn || j.spk || j.eseed) return false;
   if(GS.pmap[j.gx+","+j.gy]!==j) return false;
   return !nearObstacle(j.gx,j.gy);
 }
@@ -46,6 +46,7 @@ function catchesFall(src: Plat, dir: number, gap: Plat){
 function tryGap(t: Tip, j: Plat, dir: number){
   if(!P.gaps || !P.dj) return;                  // without the air jump a gap can't be crossed
   if(j.gy < P.gapStart*P.pace || j.y <= P.stepY*3) return;
+  if(shielded(j.gy)) return;                    // the shield's calm stretch: no gaps
   var prev=GS.pmap[(j.gx-dir)+","+(j.gy-1)];
   if(!prev || !gapOK(j)) return;
   if(P.teach && !t.gapTaught){
@@ -161,15 +162,23 @@ function extend(t: Tip){
     // obstacles side by side, so every density stays beatable.
     var gy=p.gy, lesson=null, lessonAt=1e9;
     if(P.teach){
-      for(var li=0;li<LESSONS.length;li++){
-        var L=LESSONS[li], st=(P[L[1]] as number)*P.pace;
+      var lessons = P.teachRewards ? LESSONS.concat(REWARD_LESSONS) : LESSONS;
+      for(var li=0;li<lessons.length;li++){
+        var L=lessons[li], st=(P[L[1]] as number)*P.pace;
         if(!GS.taught[L[0]] && P[L[2]] && gy>=st && st<lessonAt){ lesson=L[0]; lessonAt=st; }
       }
     }
-    if(lesson){ if(place(p,lesson)) GS.taught[lesson]=1; }
+    var reward = lesson==="rkt" || lesson==="shd";
+    if(lesson && (reward || !shielded(gy))){ if(place(p,lesson)) GS.taught[lesson]=1; }
+    else if(shielded(gy)){                       // calm stretch: only helpers
+      var rs=Math.random(), cs=0;
+      if(P.spring){ cs+=sched(gy,P.sprStart,P.sprFull,P.springChance,P.springMin,0); if(rs<cs) place(p,"spr"); }
+    }
     else{
       var r=Math.random(), cum=0, kind=null;
-      if(P.fragile){ cum+=sched(gy,P.fragStart,P.fragFull,P.fragChance,P.fragMax,1); if(r<cum) kind="frag"; }
+      if(P.shield && gy>GS.shieldTo){ cum+=sched(gy,P.shdStart,P.shdFull,P.shieldChance,P.shieldMax,0); if(r<cum) kind="shd"; }
+      if(!kind && P.rocket){ cum+=sched(gy,P.rktStart,P.rktFull,P.rocketChance,P.rocketMax,0); if(r<cum) kind="rkt"; }
+      if(!kind && P.fragile){ cum+=sched(gy,P.fragStart,P.fragFull,P.fragChance,P.fragMax,1); if(r<cum) kind="frag"; }
       if(!kind && P.elev){ cum+=sched(gy,P.elevStart,P.elevFull,P.elevChance,P.elevPeak,1); if(r<cum) kind="elev"; }
       if(!kind && P.spring){ cum+=sched(gy,P.sprStart,P.sprFull,P.springChance,P.springMin,0); if(r<cum) kind="spr"; }
       if(!kind && P.ratchet){ cum+=sched(gy,P.ratStart,P.ratFull,P.ratchetChance,P.ratchetMax,1); if(r<cum) kind="rat"; }
@@ -184,11 +193,16 @@ function extend(t: Tip){
 const LESSONS: [string, keyof Params, keyof Params][]=[["frag","fragStart","fragile"], ["spr","sprStart","spring"],
              ["rat","ratStart","ratchet"],   ["spk","spkStart","spikes"],
              ["dn","dnStart","downOnly"],    ["elev","elevStart","elev"]];
+// rewards normally just turn up by chance; with teachRewards (Cube Climb Dev) the first
+// of each is guaranteed at its unlock height too
+const REWARD_LESSONS: [string, keyof Params, keyof Params][]=[["shd","shdStart","shield"], ["rkt","rktStart","rocket"]];
 // turn a fresh platform into `kind` if the spacing rules allow it here
 function place(p: Plat, kind: string){
   if(kind==="frag"){ if(!fragOK(p)) return false; p.frag=1; p.hits=0; }
   else if(kind==="elev"){ if(adjHole(p.gx,p.gy)) return false; p.eseed=1; }  // its home cell becomes a gap
   else if(kind==="spr") p.spr=1;
+  else if(kind==="rkt") p.rkt=1;
+  else if(kind==="shd") p.shd=1;
   else if(kind==="rat") p.rat=1;
   else if(kind==="dn"){ if(!dnOK(p)) return false; p.dn=1; }
   else if(kind==="spk"){ if(!dnOK(p)) return false; p.spk=1; p.spUntil=-1; p.spA=0; }

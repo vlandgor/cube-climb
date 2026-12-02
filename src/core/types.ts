@@ -13,12 +13,15 @@ export interface Plat {
 
   frag?: number; hits?: number; fuse?: number;          // fragile: cracks, then collapses
   spr?: number;                                          // spring: next jump spans two steps
+  rkt?: number;                                          // a rocket pickup sits here: blasts you far up the climb
+  shd?: number;                                          // a shield pickup sits here: the next shieldRows rows are calm
   rat?: number;                                          // ratchet: up only
   dn?: number;                                           // down only
   spk?: number; spUntil?: number; spA?: number;          // spikes: raised until spUntil, eased spA
   eseed?: number; ec?: boolean; ect?: number; ecl?: number;   // elevator candidate + shaft check cache
   stops?: number[]; rcool?: number;                      // elevator: its three stop rows, cooldown
   turn?: number; merge?: number; foeDone?: number;       // structure markers
+  slpDone?: number;                                      // a fork already rolled for a sleeper
   _t?: boolean;                                          // scratch flag used while pruning
 }
 
@@ -69,7 +72,17 @@ export interface Critter {
 
 export interface Puff { x: number; y: number; r: number; life: number; col?: string; }
 export interface Debris { x: number; y: number; w: number; vx: number; vy: number; rot: number; vr: number; life: number; col?: string; }
-export interface Ride { lift: Plat; toGy: number; from: number; to: number; t: number; dur: number; }
+/** A lift in transit. rider is false once you've jumped off; it finishes the trip alone. */
+export interface Ride { lift: Plat; toGy: number; from: number; to: number; t: number; dur: number; y: number; rider: boolean; }
+/** A rocket flight in progress. */
+export interface Rocket {
+  t: number; dur: number;        // progress 0..1, length in seconds
+  y0: number; gy0: number;       // where it took off
+  x: number;                     // current x (steers along the stairs)
+  tgt: Plat | null;              // the landing, chosen halfway up
+  lockT: number; xLock: number;  // when and where the landing was chosen
+  pt: number;                    // flame particle timer
+}
 export interface TrailPoint { x: number; y: number; t: number; }
 
 /** What localStorage keeps between sessions. */
@@ -83,4 +96,5 @@ export interface Save {
   music?: number;
   djDone?: number;
   lang?: string;        // chosen language code; absent = follow the device
+  stats?: Record<string, number>;   // lifetime counters for skin goals: frag, bats, rockets, steps
 }

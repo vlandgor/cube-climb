@@ -35,6 +35,7 @@ function onPath(t: Plat | undefined){ return t && !t.eseed && GS.pmap[t.gx+","+t
 export function trySpawn(){
   if(!P.foes || !GS.pl.ground || !GS.pl.p) return;
   if(GS.gt<GS.reviveGrace) return;                                   // just revived: breathing room
+  if(GS.pl.p.gy<=GS.shieldTo) return;                                // shield: walkers stay away
   for(var i=GS.turns.length-1;i>=0;i--){
     var T=GS.turns[i];
     if(T.gy < GS.pl.p.gy){ GS.turns.splice(i,1); continue; }      // already behind us

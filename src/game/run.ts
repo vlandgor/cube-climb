@@ -8,6 +8,9 @@ import { resize } from "../render/canvas";
 import { allBest, save } from "../storage/save";
 import { $, show } from "../ui/dom";
 import { syncPad } from "../ui/pad";
+import { parkLift } from "../world/tiles";
+import { clearBeasts, resetBeasts } from "../entities/beasts";
+import { bankSteps } from "../ui/skins";
 import { grow, newTip } from "../world/generate";
 import { addPlat, waysUp } from "../world/grid";
 import type { Plat } from "../core/types";
@@ -24,8 +27,8 @@ export function reset(){
   GS.tips.push(newTip(root, 1, rnd(P.segMin,P.segMax), [root]));
   GS.pl={x:0,y:0,vx:0,vy:0,ground:true,p:root,sq:0,boost:0,djLeft:P.dj?P.djMax:0};
   GS.best=0; GS.maxY=0; GS.autoT=-1; GS.flash=0; GS.buf=null; GS.reject=0;
-  GS.gt=0; GS.fuses=[]; GS.debris=[]; GS.puffs=[]; GS.bursts=[]; GS.clearQ=[]; GS.ride=null; GS.lastLift=null;
-  GS.turns=[]; GS.foes=[]; GS.critters=[]; GS.critNext=0; GS.taught={};
+  GS.gt=0; GS.fuses=[]; GS.debris=[]; GS.puffs=[]; GS.bursts=[]; GS.clearQ=[]; GS.ride=null; GS.rocket=null; GS.shieldTo=-1; GS.lastLift=null;
+  GS.turns=[]; GS.foes=[]; GS.critters=[]; GS.critNext=0; GS.taught={}; resetBeasts();
   GS.lastIntent={dir:1,up:true};
   held["-1"]=held["1"]=false; consumed["-1"]=consumed["1"]=false;
   forks=[]; lastSafe=root; GS.offerOn=false; GS.reviveGrace=0;
@@ -79,7 +82,8 @@ export function doRevive(){
   if(!GS.offerOn || GS.revivesLeft<=0) return;
   GS.offerOn=false; GS.revivesLeft--;
   var q=revivePoint();
-  GS.foes=[]; GS.critters=[]; GS.ride=null; GS.buf=null; GS.flash=0;
+  if(GS.ride) parkLift();                            // a lift you jumped off still arrives
+  GS.foes=[]; GS.critters=[]; clearBeasts(); GS.buf=null; GS.flash=0;
   GS.pl.x=q.x; GS.pl.y=q.y; GS.pl.vx=0; GS.pl.vy=0; GS.pl.ground=true; GS.pl.p=q; GS.pl.sq=1.2;
   GS.pl.boost=0; GS.pl.djLeft=P.dj?P.djMax:0;
   GS.maxY=q.y;                                   // the death line restarts from here
@@ -90,6 +94,7 @@ export function doRevive(){
 }
 export function endRun(){                            // the run is really over: results
   GS.offerOn=false;
+  bankSteps();
   var isNew = GS.best>runPrevBest && GS.best>0;
   $("overWhy").textContent=t(("death."+GS.deathWhy) as Key);
   $("overH").textContent=String(GS.best);

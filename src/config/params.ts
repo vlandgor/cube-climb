@@ -6,10 +6,14 @@ export const P={
   fragile:true, breakMs:170, fragForks:false,
   elev:true, elevMs:420, elevMin:5, elevMax:16, elevCool:1600,
   spring:true, ratchet:true, downOnly:true,
+  rocket:true, rocketRows:50, rocketMs:2600, rocketSafe:6,   // flight length, duration, cleared rows
+  shield:true, shieldRows:25,                                 // calm stretch after a shield tile
   spikes:true, spikeLinger:600,
   gaps:true,                       // tiles missing from the stairs: air-jump across
   crit:true, critGap:9000, critSit:1400,
   foes:true, foeTrig:10, foeTele:800, foeHop:450,
+  swoop:true, swoopGap:5000, swoopChance:0.5, swoopTele:1100, swoopMs:900,   // bat: only in dark zones; a check every ~5s
+  sleeper:true, slpWind:700,                                    // sleeper: wind-up before its lunge
   revive:true, reviveMax:1, reviveWindow:5000, reviveGrace:2000,
 
   // ---- progression: each mechanic unlocks at a height (steps), appears once on its
@@ -19,14 +23,21 @@ export const P={
   fragStart:12,  fragFull:220,  fragChance:0.04,   fragMax:0.16,
   sprStart:22,   sprFull:200,   springChance:0.08, springMin:0.03,   // helper: thins out
   critStart:30,                 critChance:0.08,                     // harmless scare
-  ratStart:40,   ratFull:250,   ratchetChance:0.03,ratchetMax:0.09,
+  ratStart:40,   ratFull:250,   ratchetChance:0.02,ratchetMax:0.06,
   spkStart:55,   spkFull:280,   spikeChance:0.03,  spikeMax:0.14,
-  dnStart:70,    dnFull:300,    downChance:0.025,  downMax:0.10,
+  dnStart:70,    dnFull:300,    downChance:0.018,  downMax:0.07,
   elevStart:85,  elevFull:300,  elevChance:0.02,   elevPeak:0.035,
   foeStart:100,  foeFull:350,   foeChance:0.15,    foeMax:0.5,       // per eligible turn
+  rktStart:120,  rktFull:400,   rocketChance:0.002,rocketMax:0.004,  // reward: rare, no lesson
+  shdStart:60,   shdFull:300,   shieldChance:0.008,shieldMax:0.012,  // reward: the next rows are calm
+  slpStart:90,   slpFull:350,   slpChance:0.15,    slpMax:0.35,      // per fork ahead
   pace:1,          // scales every unlock/peak height: <1 faster onboarding, >1 slower
   teach:true,      // guarantee each mechanic's first appearance right at its unlock
+  teachRewards:false,   // ...and the first shield and rocket too (Cube Climb Dev)
   waves:true, waveAmp:0.45, wavePeriod:70, waveFrom:80,   // calm stretches between hard ones
+  // lights out: stretches where the screen goes dark except a glow around the cube.
+  // each zone is [start height, length in rows]; it fades in and out over a few rows.
+  dark:true, darkZones:[[300,50],[600,100]] as number[][], darkR:150, darkFade:4,
   dj:true, djMax:1, backflip:true,
   apex:1.8, back:0.45, grav:7200, speed:1.25,
   four:true, buffer:140, ignoreVoid:true, dim:true, preview:true,

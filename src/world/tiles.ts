@@ -1,7 +1,8 @@
-import { GS } from "../core/state";
+import { GS, riding } from "../core/state";
 import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { syncPad } from "../ui/pad";
+import { addStat } from "../ui/skins";
 import { adjHole, isTipPlat, key, makeHole, removePlat } from "./grid";
 import type { Plat } from "../core/types";
 
@@ -13,6 +14,7 @@ export function breakPlat(q: Plat){
   var i=GS.plats.indexOf(q); if(i>=0) GS.plats.splice(i,1);
   makeHole(q);                     // gone for good; nothing regrows here
   sfx("crumble");
+  addStat("frag");                 // only your landings light a fuse, so every break is yours
   for(i=0;i<2;i++){
     GS.debris.push({x:q.x+(i?1:-1)*P.platW*0.25, y:q.y, w:P.platW*0.5,
                  vx:(i?1:-1)*(30+Math.random()*40), vy:-20-Math.random()*40,
@@ -77,16 +79,50 @@ export function isElev(q: Plat){
   return q.ec;
 }
 export function cooling(q: Plat){ return q.rcool!==undefined && GS.gt<q.rcool; }
+// a lift reaches its stop and parks there (with or without you on it)
+export function parkLift(){
+  var r=GS.ride; if(!r) return;
+  var lift=r.lift; GS.lastLift=lift;
+  lift.gy=r.toGy; lift.y=lift.gy*P.stepY;
+  GS.pmap[lift.gx+","+lift.gy]=lift;
+  lift.rcool=GS.gt+P.elevCool/1000;              // a free jump before it moves again
+  GS.ride=null;
+}
 export function tryRide(q: Plat){
-  if(GS.ride || !q.stops || !isElev(q) || cooling(q)) return;
+  if(riding() || !q.stops || !isElev(q) || cooling(q)) return;
+  if(GS.ride) parkLift();                        // the lift you jumped off arrives at once
   var opts=[], i;
   for(i=0;i<3;i++) if(q.stops[i]!==q.gy) opts.push(q.stops[i]);
   var gy=opts[(Math.random()*opts.length)|0];   // which way is unknown until now
   var rows=Math.abs(gy-q.gy);
   var kk=q.gx+","+q.gy;
   if(GS.pmap[kk]===q) delete GS.pmap[kk];              // in transit: occupies no cell
-  GS.ride={lift:q, toGy:gy, from:q.y, to:gy*P.stepY, t:0, dur:(P.elevMs/1000)*(rows/5)};
+  GS.ride={lift:q, toGy:gy, from:q.y, to:gy*P.stepY, t:0, dur:(P.elevMs/1000)*(rows/5), y:q.y, rider:true};
   sfx("liftGo", gy>q.gy, GS.ride.dur/P.speed);          // the whir rises or falls with the ride
   GS.pl.vx=0; GS.pl.vy=0; GS.pl.ground=true; GS.pl.p=null; GS.buf=null;
   syncPad();
 }
+
+// turn every hazard in rows gy0..gy1 into a plain tile, with a little pop. built lifts stay
+// (they're shafts, not traps). used by the rocket's landing and the shield.
+export function calmRows(gy0: number, gy1: number){
+  for(var i=0;i<GS.plats.length;i++){
+    var q=GS.plats[i];
+    if(q.gy<gy0 || q.gy>gy1 || q.stops) continue;
+    if(!(q.frag || q.spk || q.dn || q.rat || q.eseed)) continue;
+    if(q.frag){ q.frag=0; q.hits=0; q.fuse=undefined; var f=GS.fuses.indexOf(q); if(f>=0) GS.fuses.splice(f,1); }
+    q.spk=0; q.dn=0; q.rat=0;
+    if(q.eseed){ q.eseed=0; q.ec=false; }
+    GS.puffs.push({x:q.x,y:q.y,r:0,life:0.32,col:"255,170,90"});
+  }
+}
+// shield: from this tile, the next shieldRows rows are calm. no new hazards are built there
+// and walkers stay away until you climb past it.
+export function raiseShield(q: Plat){
+  q.shd=0;                                       // spent: a normal tile from now on
+  GS.shieldTo=Math.max(GS.shieldTo, q.gy+P.shieldRows);
+  calmRows(q.gy, GS.shieldTo);
+  GS.foes=[];
+  sfx("shield");
+}
+export function shielded(gy: number){ return gy<=GS.shieldTo; }
