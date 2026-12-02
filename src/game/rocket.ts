@@ -10,6 +10,7 @@ import { addStat, checkUnlocks } from "../ui/skins";
 import { waysUp } from "../world/grid";
 import { calmRows } from "../world/tiles";
 import { clearBeasts } from "../entities/beasts";
+import { hitStop } from "../render/feel";
 import type { Plat } from "../core/types";
 
 // ROCKET — a rare tile that blasts you rocketRows up the climb. you fly through
@@ -46,7 +47,7 @@ export function launchRocket(q: Plat){
   GS.foes=[]; clearBeasts(); GS.buf=null;
   GS.pl.ground=false; GS.pl.p=null; GS.pl.vx=0; GS.pl.vy=0; GS.pl.boost=0; GS.pl.gapTo=null;
   GS.pl.sq=1.3;
-  sfx("rocket");
+  sfx("rocket"); hitStop(P.hitStop);
   addStat("rockets");
   syncPad();
 }

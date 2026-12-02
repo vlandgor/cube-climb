@@ -10,6 +10,7 @@ import { initNative } from "./platform/native";
 import { initDev } from "./platform/dev";
 import { initCanvas, resize } from "./render/canvas";
 import { draw } from "./render/draw";
+import { frozen, updateFeel } from "./render/feel";
 import { $ } from "./ui/dom";
 import { initMenus } from "./ui/menus";
 import { initPad, syncPad } from "./ui/pad";
@@ -31,7 +32,8 @@ function loop(ts: number){
     $("revBar").style.width=(left*100)+"%";
     if(left<=0) endRun();
   }
-  acc+=raw*P.speed;
+  updateFeel(raw);
+  if(!frozen()) acc+=raw*P.speed;                   // hit-stop: the world holds for a few frames
   var n=0;
   while(acc>1/240 && n++<120){ step(1/240); acc-=1/240; }
   draw();

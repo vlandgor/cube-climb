@@ -3,6 +3,7 @@ import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { gapCell } from "./airLesson";
 import { syncPad } from "../ui/pad";
+import { noteJump } from "../render/feel";
 import { isHole, key, neighbour } from "../world/grid";
 import type { Intent, Plat, Target } from "../core/types";
 
@@ -48,7 +49,7 @@ function arcTo(tx: number, ty: number){
   var clear=P.stepY*Math.max(0.35,P.apex-1);
   var v0=Math.sqrt(2*g*(Math.max(dy,0)+clear));
   var t=(v0+Math.sqrt(Math.max(0.0001,v0*v0-2*g*dy)))/g;
-  GS.pl.vy=v0; GS.pl.vx=dx/t; GS.pl.sq=1;
+  GS.pl.vy=v0; GS.pl.vx=dx/t; GS.pl.sq=-0.7;   // stretch into the air jump
 }
 
 function backHop(it: Intent){
@@ -57,8 +58,9 @@ function backHop(it: Intent){
   GS.pl.ldx=it.dir; GS.pl.ldy=-1; GS.pl.lbtn=it.dir+","+it.up;   // the line runs down, not up
   var v0=Math.sqrt(2*g*P.stepY*P.apex), dy=-2*P.stepY;    // a full up-jump's height
   var t=(v0+Math.sqrt(v0*v0-2*g*dy))/g;
-  GS.pl.vy=v0; GS.pl.vx=it.dir*2*P.stepX/t; GS.pl.ground=false; GS.pl.p=null; GS.pl.sq=1;
+  GS.pl.vy=v0; GS.pl.vx=it.dir*2*P.stepX/t; GS.pl.ground=false; GS.pl.p=null; GS.pl.sq=-1;
   GS.pl.boost=0; GS.lastIntent=it; GS.buf=null; GS.pl.gapTo=null;
+  noteJump(false);
   sfx("back");
 }
 
@@ -75,8 +77,9 @@ function jump(it: Intent, span?: number){
     v0=Math.sqrt(2*g*S*P.apex)*P.back;
     t=(v0+Math.sqrt(v0*v0-2*g*dy))/g;
   }
-  GS.pl.vy=v0; GS.pl.vx=it.dir*span*P.stepX/t; GS.pl.ground=false; GS.pl.p=null; GS.pl.sq=1;
+  GS.pl.vy=v0; GS.pl.vx=it.dir*span*P.stepX/t; GS.pl.ground=false; GS.pl.p=null; GS.pl.sq=-1;   // stretch on takeoff
   GS.pl.boost=0; GS.lastIntent=it; GS.buf=null; GS.pl.gapTo=null;
+  noteJump(it.up);
   sfx(span>1 ? "launch" : it.up ? "jump" : "drop");
 }
 

@@ -102,6 +102,8 @@ canvas{display:block;width:100%;height:100%}
 #pad2 button{height:86px}
 .pad button.hit{background:#1d2740;border-color:var(--accent2)}
 .pad button.mod{background:#2a1f38;border-color:var(--purple)}
+.pad button.fire{animation:padFire .18s ease-out}
+@keyframes padFire{0%{background:rgba(90,209,168,.45);border-color:var(--accent)}}
 .pad button.buf{border-color:var(--accent);box-shadow:0 0 0 2px rgba(90,209,168,.35) inset}
 .pad button.off{opacity:.34}
 /* the air-jump lesson: the button to press glows until you've done it once */

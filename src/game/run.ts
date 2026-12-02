@@ -9,6 +9,7 @@ import { allBest, save } from "../storage/save";
 import { $, show } from "../ui/dom";
 import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
+import { feelRevive, resetFeel } from "../render/feel";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { bankSteps } from "../ui/skins";
 import { grow, newTip } from "../world/generate";
@@ -34,6 +35,7 @@ export function reset(){
   forks=[]; lastSafe=root; GS.offerOn=false; GS.reviveGrace=0;
   grow(); syncPad();
   GS.camY=GS.pl.y; GS.camX=0;                     // a new world starts with the camera on the cube
+  resetFeel(save.best||0);                        // the record line marks the best from before this run
 }
 export function goMenu(){
   reset(); GS.state="menu";
@@ -90,6 +92,7 @@ export function doRevive(){
   GS.camY=q.y; GS.camX=q.x;                         // no long pan back down
   GS.reviveGrace=GS.gt+P.reviveGrace/1000;
   GS.puffs.push({x:q.x,y:q.y,r:0,life:0.32,col:"90,209,168"});
+  feelRevive(q);
   GS.state="play"; show(null); syncPad(); sfx("revive");
 }
 export function endRun(){                            // the run is really over: results

@@ -10,6 +10,7 @@ export interface Plat {
   v: boolean;                    // visited
   vt?: number;                   // when it was first landed on: skin paint animates in from here
   lt?: number;                   // when it was last landed on (the Ghost skin's footprints fade from here)
+  bt?: number;                   // when it last took a landing: it dips and springs back (render/feel.ts)
 
   frag?: number; hits?: number; fuse?: number;          // fragile: cracks, then collapses
   spr?: number;                                          // spring: next jump spans two steps

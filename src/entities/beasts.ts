@@ -7,6 +7,7 @@ import { darkness, sched } from "../world/difficulty";
 import { waysUp } from "../world/grid";
 import type { Plat } from "../core/types";
 import { addStat } from "../ui/skins";
+import { nearMiss } from "../render/feel";
 
 // ---------------------------------------------------------------------------
 // MORE ENEMIES, each a different kind of threat from the walker:
@@ -18,7 +19,7 @@ import { addStat } from "../ui/skins";
 // none of them appear during a shield's calm stretch or a rocket flight.
 // ---------------------------------------------------------------------------
 
-export interface Swoop { y: number; dir: number; x: number; st: "warn" | "fly"; t: number; }
+export interface Swoop { y: number; dir: number; x: number; st: "warn" | "fly"; t: number; side?: number; }
 export interface Sleeper { p: Plat; x: number; y: number; st: "sleep" | "wake" | "air" | "rest"; t: number;
   ax0: number; ay0: number; ax1: number; ay1: number; at: number; }
 
@@ -84,6 +85,10 @@ function updateSwoops(dt: number){
     }
     // the bat flies at cube height above its row
     if(GS.state==="play" && !GS.rocket && touches(w.x, w.y+SZ()*0.25, 0.9)){ die("caught"); return; }
+    // it shot past you without touching: a near miss if it was close
+    var side=w.x<GS.pl.x ? -1 : 1;
+    if(w.side && side!==w.side && GS.state==="play" && !GS.rocket && Math.abs(GS.pl.y-w.y)<P.stepY*1.5) nearMiss();
+    w.side=side;
   }
 }
 

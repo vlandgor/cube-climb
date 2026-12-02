@@ -45,10 +45,15 @@ function auInit(){
   AU.next=c.currentTime+0.1;
   AU.timer=setInterval(musicTick,25);
 }
+// the jump sounds are raised a notch during a climbing streak (render/feel.ts). it's applied
+// to whole sounds while they play, so each skin keeps one fixed jump sound, just higher.
+let jumpPitch=1, PITCH=1;
+export function setJumpPitch(m: number){ jumpPitch=m; }
 // a pitched blip: f → o.to over dur, with a fast attack and an exponential tail
 function tone(f: number, dur: number, o?: SoundOpts){
   o=o||{}; var c=AU.ctx; if(!c) return; var bus=o.bus||AU.sfx;
   if(bus===AU.sfx && !sfxOn()) return;
+  if(bus===AU.sfx && PITCH!==1){ f*=PITCH; if(o.to) o={...o, to:o.to*PITCH}; }
   var t=(o.at||c.currentTime)+(o.delay||0), osc=c.createOscillator(), g=c.createGain();
   osc.type=(o.type||"sine") as OscillatorType; osc.frequency.setValueAtTime(f,t);
   if(o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+dur);
@@ -61,6 +66,7 @@ function tone(f: number, dur: number, o?: SoundOpts){
 function noise(dur: number, o?: SoundOpts){
   o=o||{}; var c=AU.ctx; if(!c) return; var bus=o.bus||AU.sfx;
   if(bus===AU.sfx && !sfxOn()) return;
+  if(bus===AU.sfx && PITCH!==1) o={...o, f:(o.f||1000)*PITCH, to:o.to ? o.to*PITCH : undefined};
   var t=(o.at||c.currentTime)+(o.delay||0), s=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain();
   s.buffer=AU.noise; f.type=(o.type||"bandpass") as BiquadFilterType; f.frequency.setValueAtTime(o.f||1000,t); f.Q.value=o.q||1;
   if(o.to) f.frequency.exponentialRampToValueAtTime(Math.max(30,o.to),t+dur);
@@ -112,7 +118,17 @@ const SFX: Record<string, (a?: any, b?: any) => void>={
   // rocket: a rising whoosh with a bright lift-off chord (no engine drone)
   rocket: function(){ noise(1.6,{f:400,to:3200,q:1.2,vol:0.16,a:0.05}); tone(220,0.5,{to:880,type:"triangle",vol:0.1});
                       [523,784,1047].forEach(function(f,i){ tone(f,0.3,{vol:0.05,delay:0.15+0.06*i}); }); },
-  click:  function(){ tone(620,0.035,{type:"triangle",vol:0.05}); }
+  click:  function(){ tone(620,0.035,{type:"triangle",vol:0.05}); },
+  // game feel (render/feel.ts)
+  recover:function(){ tone(90,0.2,{to:45,vol:0.24}); noise(0.09,{type:"lowpass",f:500,vol:0.13});
+                      tone(523,0.16,{type:"triangle",vol:0.045,delay:0.09}); tone(784,0.22,{type:"triangle",vol:0.04,delay:0.14}); },
+  milestone:function(){ tone(1175,0.16,{type:"triangle",vol:0.07}); tone(1760,0.26,{vol:0.04,delay:0.05}); },
+  bestCross:function(){ tone(784,0.12,{type:"triangle",vol:0.08}); tone(1175,0.34,{type:"triangle",vol:0.08,delay:0.08});
+                        noise(0.4,{f:3000,to:8000,q:4,vol:0.04,delay:0.05}); },
+  darkIn: function(){ tone(2200,0.02,{type:"square",vol:0.03}); tone(110,0.9,{to:55,type:"sawtooth",vol:0.045,a:0.08});
+                      noise(0.7,{type:"lowpass",f:400,to:120,vol:0.06}); },
+  darkOut:function(){ [392,523,784].forEach(function(f,i){ tone(f,0.45,{type:"triangle",vol:0.055,delay:0.04*i}); });
+                      noise(0.5,{f:3000,to:7000,q:3,vol:0.035}); }
 };
 // ---- skin voices: a skin with a voice replaces the movement sounds below, and may colour
 // the music (see musicTick). anything a voice doesn't define plays the normal sound.
@@ -210,7 +226,27 @@ const VOICES: Record<string, Record<string, Fn>>={
 export function sfx(name: string, a?: unknown, b?: unknown){
   if(!AU.ctx || !sfxOn()) return;
   var v=curSkin().voice, fn=(v && VOICES[v] && VOICES[v][name]) || SFX[name];
+  PITCH = name==="jump" || name==="launch" ? jumpPitch : 1;
   if(fn) try{ fn(a,b); }catch(e){}
+  PITCH=1;
+}
+
+// falling toward the death line: a low tone that swells and rises with the danger (0..1)
+let tenO: OscillatorNode | null=null, tenO2: OscillatorNode | null=null, tenG: GainNode | null=null, tenV=-1;
+export function setTension(v: number){
+  var c=AU.ctx; if(!c) return;
+  if(Math.abs(v-tenV)<0.01 && !(v===0 && tenV!==0)) return;
+  tenV=v;
+  if(!tenG){
+    tenG=c.createGain(); tenG.gain.value=0; tenG.connect(AU.sfx);
+    tenO=c.createOscillator(); tenO.type="sine"; tenO.frequency.value=55; tenO.connect(tenG); tenO.start();
+    tenO2=c.createOscillator(); tenO2.type="triangle"; tenO2.frequency.value=110.6; 
+    var g2=c.createGain(); g2.gain.value=0.35; tenO2.connect(g2); g2.connect(tenG); tenO2.start();
+  }
+  var now=c.currentTime;
+  tenG.gain.setTargetAtTime(v*0.11, now, 0.06);
+  tenO!.frequency.setTargetAtTime(55+v*60, now, 0.08);
+  tenO2!.frequency.setTargetAtTime(110.6+v*125, now, 0.08);
 }
 
 // music: a soft Am–F–C–G loop at 96 bpm. the melody gets busier and brighter as the

@@ -48,7 +48,7 @@ export function initTuning(){
 bind("pFork","forkChance","oFork",function(v){return Math.round(v*100)+"%";});
 bind("pTips","maxTips","oTips");
 bind("pClear","clear","oClear");
-bind("pNoDE","noDeadEnd"); bind("pJunc","junc");
+bind("pNoDE","noDeadEnd"); bind("pJunc","junc"); bind("pJuice","juice");
 bind("pFrag","fragile"); bind("pFragF","fragForks");
 bind("pFragC","fragChance","oFragC",function(v){return Math.round(v*100)+"%";});
 bind("pBreak","breakMs","oBreak",function(v){return v+"ms";});
