@@ -121,6 +121,24 @@ canvas{display:block;width:100%;height:100%}
 .skincard.sel small{color:var(--accent)}
 .skincard.locked canvas,.skincard.locked div{opacity:.55}
 .skincard.locked small{opacity:.8}
+.offer{position:relative;width:min(330px,94%);min-height:122px;border-radius:16px;border:1.5px solid rgba(255,209,102,.6);
+  background:radial-gradient(circle at 18% 50%,rgba(255,209,102,.18),transparent 48%),#141826;
+  display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;text-align:left;overflow:hidden}
+.offer.owned{cursor:pointer}
+.offer.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(90,209,168,.35) inset}
+.offer .ocube{width:76px;height:76px;flex:none}
+.offer .spark{position:absolute;font-style:normal;color:var(--amber);animation:twinkle 2.4s ease-in-out infinite}
+.offer .spark.s1{left:10px;top:10px;font-size:12px}.offer .spark.s2{left:80px;top:16px;font-size:8px;color:#fff;animation-delay:.8s}
+.offer .spark.s3{left:72px;bottom:12px;font-size:9px;animation-delay:1.5s}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
+.offer .otext{flex:1;min-width:0}
+.offer .oname{font-size:20px;font-weight:850}
+.offer .osub{font-size:12px;color:var(--dim);margin-top:2px}
+.offer.sel .osub{color:var(--accent)}
+.offer .oside{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.offer .owatch{width:auto;padding:10px 16px;font-size:15px;display:flex;align-items:center;gap:7px}
+.offer .owatch:disabled{opacity:.4}
+.offer .oside small{font-size:10.5px;color:var(--dim);max-width:110px;text-align:center}
 .skincard .prog{width:76%;height:5px;margin:5px auto 1px;border-radius:3px;background:#262d3d;overflow:hidden;opacity:1}
 .skincard .prog i{display:block;height:100%;border-radius:3px;background:var(--amber);transition:width .5s ease-out}
 #logoCv{width:120px;height:130px;position:relative;z-index:1;cursor:pointer;touch-action:none}

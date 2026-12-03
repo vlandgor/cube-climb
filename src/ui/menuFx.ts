@@ -1,5 +1,5 @@
 import { GS } from "../core/state";
-import { sfx } from "../audio/audio";
+import { playMoo, sfx } from "../audio/audio";
 import { SKINS, curSkin, paintCube, rrc } from "../render/skins";
 import { drawBursts, spawnBurst } from "../render/burst";
 import type { Burst } from "../render/burst";
@@ -77,6 +77,7 @@ export function drawLogo(){
 export function hopLogo(){
   if(GS.now-hopT<0.62 || leaveT>=0) return;
   hopT=GS.now; sfx("jump"); haptic(10);
+  if(curSkin().id==="cow") setTimeout(playMoo, 180);       // the Cow answers
 }
 
 // ---- Play: jump into the game -------------------------------------------------------------

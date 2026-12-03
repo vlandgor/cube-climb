@@ -83,10 +83,11 @@ export function flyRocket(dt: number){
   R.pt-=dt;                                     // flame trail
   if(R.pt<=0 && R.t<0.94){
     R.pt=0.018;
+    var cow=curSkin().id==="cow";                 // the Cow's UFO leaves green sparkles, not fire
     for(var n=0;n<2;n++){
       GS.debris.push({x:GS.pl.x+(Math.random()-0.5)*12, y:GS.pl.y-4, w:5+Math.random()*5,
         vx:(Math.random()-0.5)*60, vy:-60-Math.random()*80, rot:0, vr:(Math.random()-0.5)*8,
-        life:0.25+Math.random()*0.2, col:Math.random()<0.5?"255,150,50":"255,220,110"});
+        life:0.25+Math.random()*0.2, col: cow ? (Math.random()<0.5?"140,255,170":"225,255,235") : (Math.random()<0.5?"255,150,50":"255,220,110")});
     }
   }
   if(R.t<1) return;

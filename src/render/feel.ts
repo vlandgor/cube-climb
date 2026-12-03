@@ -257,7 +257,8 @@ export function drawOver(sx: Proj, sy: Proj){
     ctx.save();
     ctx.globalAlpha=Math.max(0,Math.min(1,(1.4-sh.age)/0.5));
     ctx.translate(sx(sh.x),sy(sh.y)); ctx.rotate(sh.rot);
-    ctx.fillStyle=typeof col==="string" ? col : "hsl("+((sh.x*3+GS.now*90)%360)+",85%,62%)";
+    ctx.fillStyle = curSkin().id==="cow" ? (i%3===1 ? "#1d1d22" : "#f4f1ea")       // the Cow pops into spots
+      : typeof col==="string" ? col : "hsl("+((sh.x*3+GS.now*90)%360)+",85%,62%)";
     ctx.fillRect(-sh.w/2,-sh.w/2,sh.w,sh.w);
     ctx.restore();
   }

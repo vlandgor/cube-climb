@@ -24,6 +24,44 @@ export const ADS={
   ready:false, loading:false, showing:false, canRequest:false,
   privacyRequired:false, left:0
 };
+// the Cow skin's REWARDED ad: a longer ad the player chooses to watch for the skin. the
+// skin unlocks only on the network's reward event; closing early gives nothing.
+// Play build: set the AdMob rewarded unit id here (AdMob -> Apps -> Cube Climb -> Ad units ->
+// Rewarded). while it's empty, the offer card says the ad isn't available.
+export const RWD={
+  adUnitId: IS_DEV ? "ca-app-pub-3940256099942544/5224354917" : "",
+  ready:false, loading:false, showing:false, earned:false,
+  done: null as ((ok: boolean) => void) | null
+};
+export function rewardPreload(){
+  var A=adMob();
+  if(!A || !RWD.adUnitId || !ADS.canRequest || RWD.ready || RWD.loading) return;
+  RWD.loading=true;
+  A.prepareRewardVideoAd({adId:RWD.adUnitId, isTesting:ADS.testing})
+    .then(function(){ RWD.ready=true; onRewardChange(); })
+    .catch(function(){ RWD.ready=false; })
+    .then(function(){ RWD.loading=false; });
+}
+export function rewardReady(){ return !!adMob() && RWD.ready; }
+let onRewardChange: () => void = function(){};
+/** the skins screen re-draws its offer card when an ad becomes ready */
+export function whenRewardReady(fn: () => void){ onRewardChange=fn; }
+/** play the rewarded ad; done(true) only if the player earned the reward */
+export function watchRewarded(done: (ok: boolean) => void){
+  var A=adMob();
+  if(!A || !RWD.ready || RWD.showing){ done(false); return; }
+  RWD.showing=true; RWD.ready=false; RWD.earned=false; RWD.done=done;
+  if(AU.ctx) AU.ctx.suspend();
+  A.showRewardVideoAd().then(function(){ RWD.earned=true; }).catch(function(){ rewardFinished(); });
+}
+function rewardFinished(){
+  if(!RWD.showing) return;
+  RWD.showing=false;
+  if(AU.ctx) AU.ctx.resume();
+  var fn=RWD.done; RWD.done=null;
+  if(fn) fn(RWD.earned);
+  rewardPreload();
+}
 export function adMob(){
   var C=window.Capacitor;
   if(!C || !C.isNativePlatform || !C.isNativePlatform() || !C.Plugins) return null;
@@ -42,6 +80,9 @@ export function adsInit(){
   var A=adMob(); if(!A) return;
   A.addListener("interstitialAdDismissed", function(){ adFinished(); });
   A.addListener("interstitialAdFailedToShow", function(){ adFinished(); });
+  A.addListener("onRewardedVideoAdReward", function(){ RWD.earned=true; });
+  A.addListener("onRewardedVideoAdDismissed", function(){ rewardFinished(); });
+  A.addListener("onRewardedVideoAdFailedToShow", function(){ rewardFinished(); });
   A.initialize({})
     .then(function(){ return A!.requestConsentInfo(); })
     .then(function(info: ConsentInfo){                // GDPR / regional consent, first launch
@@ -52,9 +93,9 @@ export function adsInit(){
       ADS.canRequest = !info || info.canRequestAds!==false;
       ADS.privacyRequired = !!info && info.privacyOptionsRequirementStatus==="REQUIRED";
       $("rowAdPrivacy").style.display = ADS.privacyRequired ? "" : "none";
-      adsPreload();
+      adsPreload(); rewardPreload();
     })
-    .catch(function(){ ADS.canRequest=true; adsPreload(); });
+    .catch(function(){ ADS.canRequest=true; adsPreload(); rewardPreload(); });
 }
 // the Revive button: an ad if one is ready, otherwise a free revive
 export function onReviveTap(){

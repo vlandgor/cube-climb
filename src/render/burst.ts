@@ -10,7 +10,7 @@ let B: CanvasRenderingContext2D = ctx;      // the context being drawn into (the
 export interface Burst { kind: string; x: number; y: number; t0: number; seed: number; }
 
 const LIFE: Record<string, number>={
-  dust:0.32, ring:0.3, drops:0.42, wisps:0.7, bits:0.38, coins:0.55, stars:0.7, confetti:0.75, shards:0.4,
+  dust:0.32, ring:0.3, drops:0.42, wisps:0.7, bits:0.38, coins:0.55, stars:0.7, confetti:0.75, shards:0.4, grass:0.5,
 };
 
 export function spawnBurst(kind: string, x: number, y: number, list?: Burst[], now?: number){
@@ -105,6 +105,15 @@ export function drawBursts(sx: (v: number) => number, sy: (v: number) => number,
           B.save(); B.translate(X+Math.cos(a)*d, Y-4-Math.sin(a)*d*0.6); B.rotate(age*10+i);
           B.beginPath(); B.moveTo(0,-4); B.lineTo(2,2); B.lineTo(-2,2); B.closePath(); B.fill();
           B.restore();
+        }
+        break;
+      case "grass":      // Cow: a few grass blades and two petals kicked up
+        for(i=0;i<6;i++){
+          a=rnd(b,i); d=(i%2?1:-1)*(0.35+a*0.8);
+          var gx=X+d*30*u, gy=Y-4-(46*u-40*u*u)*(0.6+a);
+          if(i<4){ B.strokeStyle="rgba(130,210,95,"+fade+")"; B.lineWidth=2; B.lineCap="round";
+            B.beginPath(); B.moveTo(gx,gy); B.lineTo(gx+d*3,gy-5); B.stroke(); }
+          else{ B.fillStyle=(i===4 ? "rgba(255,175,205," : "rgba(255,255,245,")+fade+")"; B.beginPath(); B.arc(gx,gy,2.2,0,6.3); B.fill(); }
         }
         break;
     }

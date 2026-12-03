@@ -3,6 +3,7 @@ import { P } from "../config/params";
 import { save } from "../storage/save";
 import { danger } from "../world/difficulty";
 import { curSkin } from "../render/skins";
+import { darkness } from "../world/difficulty";
 
 // ---------------------------------------------------------------------------
 // AUDIO — everything is synthesised with Web Audio, no files. phones only allow
@@ -156,7 +157,40 @@ function chordTone(oct: number){ var ch=chordNow()[1]; return ch[(Math.random()*
 // glass (Diamond): a few high tinkles, for breaking ice
 function tinkle(n: number, delay: number){ for(var i=0;i<n;i++) tone(2400+Math.random()*2200,0.09,{vol:0.03,delay:delay+0.05*i+Math.random()*0.03}); }
 
+// ---- the Cow: a cowbell for every jump (one fixed sound), a soft moo only at big moments
+function cowbell(p: number){
+  tone(540*p,0.16,{type:"square",vol:0.026}); tone(800*p,0.14,{type:"square",vol:0.02});
+  noise(0.02,{type:"highpass",f:4000,vol:0.03});
+}
+let lastMoo=-9;
+function moo(question?: boolean){
+  var c=AU.ctx; if(!c || c.currentTime-lastMoo<1.2) return;   // never two at once
+  lastMoo=c.currentTime;
+  if(question){                                  // "moo?": rising, a beat after the fall
+    tone(118,0.6,{to:176,type:"sawtooth",vol:0.045,a:0.08,delay:0.25}); tone(236,0.55,{to:352,type:"triangle",vol:0.03,a:0.08,delay:0.25});
+  }else{
+    tone(150,0.8,{to:116,type:"sawtooth",vol:0.05,a:0.1}); tone(300,0.7,{to:232,type:"triangle",vol:0.034,a:0.1});
+    noise(0.6,{f:700,q:3,vol:0.02,a:0.1});
+  }
+}
+export function playMoo(){ if(AU.ctx && sfxOn()) moo(); }
+function ufo(){                                  // a wobbly sci-fi warble rising into the beam
+  for(var i=0;i<12;i++) tone(700+200*Math.sin(i*1.3),0.09,{type:"sine",vol:0.045,delay:i*0.06});
+  tone(220,1.1,{to:520,type:"triangle",vol:0.05,a:0.05});
+}
+function inDark(){ return GS.state==="play" && darkness(GS.pl.y/P.stepY)>0.5; }
 const VOICES: Record<string, Record<string, Fn>>={
+  cow: {
+    jump:   function(){ cowbell(1); },
+    drop:   function(){ cowbell(0.84); },
+    air:    function(){ cowbell(1.12); },
+    launch: function(){ cowbell(1); },
+    land:   function(){ noise(0.06,{f:3500,q:0.8,vol:0.025}); if(inDark()) tone(1568,0.5,{type:"sine",vol:0.025}); },
+    recover:   function(){ SFX.recover(); moo(); },          // caught after a long fall
+    bestCross: function(){ SFX.bestCross(); moo(); },        // broke your record
+    death:  function(){ SFX.death(); moo(true); },
+    rocket: function(){ ufo(); },
+  },
   // Shades: soft rounded tones, a bass hit on landing; the music gets a lo-fi beat
   lofi: {
     jump:   function(){ tone(300,0.1,{to:480,vol:0.09}); },
