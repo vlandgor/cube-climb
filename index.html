@@ -211,7 +211,8 @@
 
     <!-- settings -->
     <section class="screen page" id="sSet">
-      <h2 data-i18n="set.title">Settings</h2>
+      <div class="pagehead"><h2 data-i18n="set.title">Settings</h2></div>
+      <div class="pagebody">
       <div class="setgroup" data-i18n="set.groupSound">Sound</div>
       <div class="setrow"><div data-i18n="set.sfx">Sound effects</div><input type="checkbox" id="optSfx"></div>
       <div class="setrow"><div><span data-i18n="set.music">Music</span><small data-i18n="set.musicSub">follows the danger as you climb</small></div><input type="checkbox" id="optMus"></div>
@@ -225,6 +226,7 @@
         <input type="checkbox" id="optTune"></div>
       <div class="dangerrow"><div><span data-i18n="set.best">Best height</span><small id="setBest"></small></div>
         <button class="mini danger" id="bResetBest">Reset</button></div>
+      </div>
       <div class="stack bottom">
         <div class="legal">
           <a id="lnkPrivacy" href="https://playcebogames.com/privacy/" data-i18n="set.policy">Privacy policy</a>
@@ -258,9 +260,8 @@
 
     <!-- skins: unlocked by reaching a height in a single run -->
     <section class="screen page" id="sSkins">
-      <h2 data-i18n="skins.title">Skins</h2>
-      <div class="bestline" id="skinsInfo"></div>
-      <div class="skingrid" id="skinGrid"></div>
+      <div class="pagehead"><h2 data-i18n="skins.title">Skins</h2><div class="bestline" id="skinsInfo"></div></div>
+      <div class="pagebody"><div class="skingrid" id="skinGrid"></div></div>
       <div class="stack bottom"><button class="ghost" id="bSkinsBack" data-i18n="common.back">Back</button></div>
     </section>
 
