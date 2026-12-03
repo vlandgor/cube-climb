@@ -149,6 +149,11 @@ short and closeable after a few seconds; with video on, some ads make you wait a
 seconds or more before the skip button. Its ID, `ca-app-pub-8265696902451604/7737447147`
 ("Revive"), is in `ADS.adUnitId` in `src/platform/ads.ts`.
 
+The Cow skin is unlocked by one **rewarded** ad, which the player chooses to watch from the
+Skins screen. It's a separate AdMob unit, "Cow skin" (Rewarded, video allowed):
+`ca-app-pub-8265696902451604/1631650908`, in `RWD.adUnitId`. The skin unlocks only when
+AdMob reports the reward; closing the ad early gives nothing.
+
 On first launch the app asks for ad consent where the law requires it (Google's UMP), and
 Settings then shows **Ad privacy choices**.
 

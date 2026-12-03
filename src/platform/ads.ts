@@ -26,10 +26,10 @@ export const ADS={
 };
 // the Cow skin's REWARDED ad: a longer ad the player chooses to watch for the skin. the
 // skin unlocks only on the network's reward event; closing early gives nothing.
-// Play build: set the AdMob rewarded unit id here (AdMob -> Apps -> Cube Climb -> Ad units ->
-// Rewarded). while it's empty, the offer card says the ad isn't available.
+// Play build: Cube Climb's "Cow skin" rewarded unit (AdMob -> Apps -> Cube Climb -> Ad units),
+// video allowed. if no ad loads, the offer card says the ad isn't available.
 export const RWD={
-  adUnitId: IS_DEV ? "ca-app-pub-3940256099942544/5224354917" : "",
+  adUnitId: IS_DEV ? "ca-app-pub-3940256099942544/5224354917" : "ca-app-pub-8265696902451604/1631650908",
   ready:false, loading:false, showing:false, earned:false,
   done: null as ((ok: boolean) => void) | null
 };
