@@ -16,3 +16,5 @@ keystore.properties
 
 # build output
 dist/
+dist-youtube/
+cube-climb-youtube-*.zip

@@ -8,6 +8,8 @@ import { initKeyboard } from "./input/keyboard";
 import { ADS, adsInit } from "./platform/ads";
 import { initNative } from "./platform/native";
 import { initDev } from "./platform/dev";
+import { IS_YT } from "./platform/channel";
+import { ytBoot, ytReady } from "./platform/youtube";
 import { initCanvas, resize } from "./render/canvas";
 import { draw } from "./render/draw";
 import { frozen, updateFeel } from "./render/feel";
@@ -23,7 +25,9 @@ import { detect, setLocale } from "./i18n";
 // boot: wire every input and screen, then run the frame loop. simulation steps at a fixed
 // 1/240 s; drawing happens once per animation frame.
 let last=0; let acc=0;
+let halted=false;                        // YouTube paused the game: no simulation, no drawing
 function loop(ts: number){
+  if(halted) return;
   if(!last) last=ts;
   var raw=Math.min(0.05,(ts-last)/1000); last=ts;
   GS.now+=raw; GS.fdt=raw;
@@ -45,8 +49,12 @@ function loop(ts: number){
 
 initAudio(); initCanvas(); initPad(); initKeyboard(); initMenus(); initTutorial(); initNative(); initTuning(); initDev();
 resize(); applyTuning();
-// the language decides every menu string, so it is loaded before the first screen shows
-setLocale(save.lang||detect()).then(function(){
+function halt(){ halted=true; }
+function unhalt(){ if(!halted) return; halted=false; last=0; requestAnimationFrame(loop); }
+// the language decides every menu string, so it is loaded before the first screen shows.
+// YouTube build: the language and the save come from YouTube first (platform/youtube.ts).
+(IS_YT ? ytBoot() : Promise.resolve(save.lang||detect())).then(setLocale).then(function(){
   goMenu(); requestAnimationFrame(loop);
-  adsInit();                             // app only: consent, then preload the revive ad
+  if(IS_YT) ytReady(halt, unhalt);
+  else adsInit();                        // app only: consent, then preload the revive ad
 });

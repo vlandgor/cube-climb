@@ -1,12 +1,16 @@
 import { GS } from "../core/state";
-import { AU } from "../audio/audio";
+import { AU, audioResume } from "../audio/audio";
 import { doRevive } from "../game/run";
 import { $ } from "../ui/dom";
 import { IS_DEV } from "./dev";
+import { IS_YT } from "./channel";
 
 // ---------------------------------------------------------------------------
 // ADS — a short, skippable ad on the Revive button, inside the Android/iOS app only.
 // in a browser there is no ad and revive stays free.
+// YouTube build: no AdMob (Playables forbid off-platform ads). Both the revive and the Cow
+// skin use YouTube's own REWARDED ad (ytgame.ads.requestRewardedAd), which is opt-in, and
+// the reward is given only when YouTube says the player earned it.
 //
 // this is an INTERSTITIAL unit, not a rewarded one: rewarded ads run 15-30s and can't be
 // skipped, so players forgot what they were doing. the interstitial unit is set to
@@ -42,12 +46,13 @@ export function rewardPreload(){
     .catch(function(){ RWD.ready=false; })
     .then(function(){ RWD.loading=false; });
 }
-export function rewardReady(){ return !!adMob() && RWD.ready; }
+export function rewardReady(){ return IS_YT || (!!adMob() && RWD.ready); }
 let onRewardChange: () => void = function(){};
 /** the skins screen re-draws its offer card when an ad becomes ready */
 export function whenRewardReady(fn: () => void){ onRewardChange=fn; }
 /** play the rewarded ad; done(true) only if the player earned the reward */
 export function watchRewarded(done: (ok: boolean) => void){
+  if(IS_YT){ ytRewarded("cow_skin", done); return; }
   var A=adMob();
   if(!A || !RWD.ready || RWD.showing){ done(false); return; }
   RWD.showing=true; RWD.ready=false; RWD.earned=false; RWD.done=done;
@@ -57,7 +62,7 @@ export function watchRewarded(done: (ok: boolean) => void){
 function rewardFinished(){
   if(!RWD.showing) return;
   RWD.showing=false;
-  if(AU.ctx) AU.ctx.resume();
+  audioResume();
   var fn=RWD.done; RWD.done=null;
   if(fn) fn(RWD.earned);
   rewardPreload();
@@ -97,9 +102,12 @@ export function adsInit(){
     })
     .catch(function(){ ADS.canRequest=true; adsPreload(); rewardPreload(); });
 }
+/** the Revive button says "watch an ad" (true) or "free" (false) */
+export function reviveHasAd(){ return IS_YT || (!!adMob() && ADS.ready); }
 // the Revive button: an ad if one is ready, otherwise a free revive
 export function onReviveTap(){
   if(!GS.offerOn || ADS.showing) return;
+  if(IS_YT){ ytReviveTap(); return; }
   var A=adMob();
   if(!A || !ADS.ready){ doRevive(); adsPreload(); return; }
   ADS.showing=true; ADS.ready=false;
@@ -111,7 +119,32 @@ export function onReviveTap(){
 function adFinished(){
   if(!ADS.showing) return;
   ADS.showing=false;
-  if(AU.ctx) AU.ctx.resume();
+  audioResume();
   doRevive();
   adsPreload();                                      // ready for the next run
+}
+
+// ---- YouTube rewarded ads. rewardId must be stable per reward type and carry no user data.
+// the SDK can't guarantee an ad: `true` means the player earned the reward.
+function ytRewarded(rewardId: string, done: (ok: boolean) => void){
+  if(AU.ctx) AU.ctx.suspend();
+  ytgame.ads.requestRewardedAd(rewardId)
+    .then(function(ok){ audioResume(); done(ok===true); })
+    .catch(function(){ audioResume(); done(false); });
+}
+function ytReviveTap(){
+  ADS.showing=true;
+  ADS.left=Math.max(0, GS.offerUntil-GS.now);             // the revive timer freezes during the ad
+  if(AU.ctx) AU.ctx.suspend();
+  ytgame.ads.requestRewardedAd("revive")
+    .then(function(ok){ ytReviveDone(ok===true ? "earned" : "skipped"); })
+    .catch(function(){ ytReviveDone("unavailable"); });
+}
+function ytReviveDone(how: "earned" | "skipped" | "unavailable"){
+  ADS.showing=false;
+  audioResume();
+  // earned: revive. ads not working at all: revive for free, as in a browser.
+  // closed early: no revive, and the offer picks up where its timer stopped.
+  if(how!=="skipped"){ doRevive(); return; }
+  GS.offerUntil=GS.now+ADS.left;
 }

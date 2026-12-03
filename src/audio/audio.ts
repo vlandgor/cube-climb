@@ -28,10 +28,20 @@ export const AU={
   step: 0, next: 0,
   timer: null as ReturnType<typeof setInterval> | null,
 };
-export function sfxOn(){ return save.sfx!==0; }
-export function musOn(){ return save.music!==0; }
+// muted from outside the game (the YouTube mute button): no sound at all, whatever the
+// in-game switches say, until it is lifted
+let sysMute=false;
+export function sfxOn(){ return !sysMute && save.sfx!==0; }
+export function musOn(){ return !sysMute && save.music!==0; }
+export function setSystemMute(m: boolean){
+  sysMute=m;
+  if(!AU.ctx) return;
+  if(m) AU.ctx.suspend(); else AU.ctx.resume();
+}
+/** resume after an ad or a pause, unless something outside the game has muted us */
+export function audioResume(){ if(AU.ctx && !sysMute) AU.ctx.resume(); }
 function auInit(){
-  if(AU.ctx){ if(AU.ctx.state==="suspended") AU.ctx.resume(); return; }
+  if(AU.ctx){ if(AU.ctx.state==="suspended" && !sysMute) AU.ctx.resume(); return; }
   var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
   try{ AU.ctx=new AC(); }catch(e){ return; }
   var c=AU.ctx, comp=c.createDynamicsCompressor();
@@ -45,6 +55,7 @@ function auInit(){
   AU.noise=nb;
   AU.next=c.currentTime+0.1;
   AU.timer=setInterval(musicTick,25);
+  if(sysMute) c.suspend();
 }
 // the jump sounds are raised a notch during a climbing streak (render/feel.ts). it's applied
 // to whole sounds while they play, so each skin keeps one fixed jump sound, just higher.

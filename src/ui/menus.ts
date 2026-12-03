@@ -1,5 +1,6 @@
 import { GS } from "../core/state";
-import { AU, musOn, sfx, sfxOn } from "../audio/audio";
+import { AU, audioResume, sfx } from "../audio/audio";
+import { IS_YT } from "../platform/channel";
 import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, revealTuning, startRun, syncQuick } from "../game/run";
 import { adMob, onReviveTap } from "../platform/ads";
 import { resize } from "../render/canvas";
@@ -28,8 +29,8 @@ export function initMenus(){
   $("optSfx").addEventListener("change",function(this: HTMLInputElement){ save.sfx=this.checked?1:0; writeSave(); sfx("click"); });
   $("optMus").addEventListener("change",function(this: HTMLInputElement){ save.music=this.checked?1:0; writeSave(); });
   // pause: quick toggles for the same switches
-  $("qSfx").addEventListener("click",function(e){ e.preventDefault(); save.sfx=sfxOn()?0:1; writeSave(); sfx("click"); haptic(); syncQuick(); });
-  $("qMus").addEventListener("click",function(e){ e.preventDefault(); save.music=musOn()?0:1; writeSave(); sfx("click"); haptic(); syncQuick(); });
+  $("qSfx").addEventListener("click",function(e){ e.preventDefault(); save.sfx=save.sfx===0?1:0; writeSave(); sfx("click"); haptic(); syncQuick(); });
+  $("qMus").addEventListener("click",function(e){ e.preventDefault(); save.music=save.music===0?1:0; writeSave(); sfx("click"); haptic(); syncQuick(); });
   $("qVib").addEventListener("click",function(e){ e.preventDefault(); save.vib=save.vib===0?1:0; writeSave(); sfx("click"); haptic(12); syncQuick(); });
   $("optVib").addEventListener("change",function(this: HTMLInputElement){ save.vib=this.checked?1:0; writeSave(); haptic(12); });
   var pressT: ReturnType<typeof setTimeout> | null=null;      // long press on the version: the tuning switch
@@ -66,9 +67,10 @@ export function initMenus(){
   });
   tap("bAdPrivacy", function(){ var A=adMob(); if(A) A.showPrivacyOptionsForm().catch(function(){}); });
   tap("bNoRev", function(){ if(GS.offerOn) endRun(); });
-  // leaving the app mid-run pauses it
-  document.addEventListener("visibilitychange",function(){
+  // leaving the app mid-run pauses it. not on YouTube: Playables must use only the SDK's
+  // onPause/onResume (platform/youtube.ts), never the Page Visibility API
+  if(!IS_YT) document.addEventListener("visibilitychange",function(){
     if(document.hidden){ pauseRun(); if(AU.ctx) AU.ctx.suspend(); }
-    else if(AU.ctx) AU.ctx.resume();                  // silence in your pocket, back on return
+    else audioResume();                               // silence in your pocket, back on return
   });
 }

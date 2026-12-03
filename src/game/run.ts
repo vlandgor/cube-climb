@@ -1,9 +1,9 @@
 import { GS } from "../core/state";
-import { musOn, sfx, sfxOn } from "../audio/audio";
+import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { rnd } from "../core/math";
 import { consumed, held } from "./movement";
-import { ADS, adMob, adsPreload } from "../platform/ads";
+import { adsPreload, reviveHasAd } from "../platform/ads";
 import { resize } from "../render/canvas";
 import { allBest, save } from "../storage/save";
 import { $, show } from "../ui/dom";
@@ -83,7 +83,7 @@ export function offerRevive(){
   var gap=runPrevBest-GS.best;                       // how close: the reason to say yes
   $("revClose").innerHTML = GS.best>runPrevBest && runPrevBest>0 ? t("revive.ahead")
     : gap>0 && runPrevBest>0 ? t("revive.close",{n:gap, u:t("over.unit",{n:gap})}) : "";
-  var ad=adMob() && ADS.ready;
+  var ad=reviveHasAd();
   $("revLabel").textContent = (ad ? t("revive.ad") : t("revive.free")).replace(/^▶\s*/,"");
   $("revAdIcon").style.display = ad ? "" : "none";
   show("sRevive");
@@ -154,13 +154,15 @@ let tuneShown=false;
 export function revealTuning(){ tuneShown=true; $("rowTune").style.display=""; }
 /** the pause screen's quick toggles show the current switches */
 export function syncQuick(){
-  $("qSfx").classList.toggle("off",!sfxOn()); $("qMus").classList.toggle("off",!musOn()); $("qVib").classList.toggle("off",save.vib===0);
-  $("qSfx").setAttribute("aria-pressed",String(sfxOn())); $("qMus").setAttribute("aria-pressed",String(musOn()));
+  // the switches show the player's own choice; a mute from outside (YouTube) doesn't flip them
+  var fx=save.sfx!==0, mu=save.music!==0;
+  $("qSfx").classList.toggle("off",!fx); $("qMus").classList.toggle("off",!mu); $("qVib").classList.toggle("off",save.vib===0);
+  $("qSfx").setAttribute("aria-pressed",String(fx)); $("qMus").setAttribute("aria-pressed",String(mu));
   $("qVib").setAttribute("aria-pressed",String(save.vib!==0));
 }
 export function openSettings(){
   $<HTMLInputElement>("optTune").checked=!!save.tuning;
-  $<HTMLInputElement>("optSfx").checked=sfxOn(); $<HTMLInputElement>("optMus").checked=musOn();
+  $<HTMLInputElement>("optSfx").checked=save.sfx!==0; $<HTMLInputElement>("optMus").checked=save.music!==0;
   $("setBest").textContent = save.best ? t("set.bestSteps",{n:save.best})+" · "+t("set.undo") : t("set.bestNone");
   $<HTMLInputElement>("optVib").checked = save.vib!==0;
   $("rowTune").style.display = (IS_DEV || tuneShown || save.tuning) ? "" : "none";

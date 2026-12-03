@@ -33,9 +33,33 @@ On a desktop, the keys are Q ↖ · E ↗ · A ↙ · D ↘, Esc pauses, and R r
 | `src/render/` | Canvas setup, camera, skins, drawing a frame. |
 | `src/ui/` | Menus, pad buttons, skins screen, tuning panel, styles. |
 | `src/audio/` | Synthesised sound effects and music. |
-| `src/platform/` | Capacitor glue: AdMob revive ads (short, skippable interstitials), the Android back button, app pause/resume, the dev channel. |
-| `src/storage/` | The save (best height, skins, settings) in localStorage. |
+| `src/platform/` | Capacitor glue: AdMob revive ads (short, skippable interstitials), the Android back button, app pause/resume, the dev channel; the YouTube Playables glue (`youtube.ts`). |
+| `src/storage/` | The save (best height, skins, settings) in localStorage, or YouTube's cloud save in the YouTube build. |
 | `docs/` | Design documents. `game-design-v0.2.md` predates most features and is due an update. |
+
+## YouTube Playables
+
+`npm run build:youtube` makes a separate build for [YouTube Playables](https://developers.google.com/youtube/gaming/playables)
+in `dist-youtube/` and packs it as `cube-climb-youtube-<version>.zip` (index.html at the
+root) for the Playables Developer Portal. It also checks the Playables size limits. The
+*YouTube Playables build* workflow does the same on GitHub and keeps the zip as an artifact.
+
+The YouTube build (`VITE_CHANNEL=youtube`, glue in `src/platform/youtube.ts`) differs from
+the app in these ways:
+
+- loads the Playables SDK before the game code, shows a loading screen, then calls
+  `firstFrameReady` and, once the menu is up, `gameReady`;
+- saves only to YouTube's cloud save (`loadData`/`saveData`), never localStorage, and
+  sends the best height as the YouTube score;
+- revive and the Cow skin use YouTube's rewarded ads, not AdMob; the reward is given only
+  when the ad is earned (if ads aren't available at all, revive is free, as in a browser);
+- follows YouTube's mute button and its `onPause`/`onResume`, which stop the frame loop
+  (no Page Visibility API);
+- takes the language from YouTube and hides the language picker, the privacy/terms links,
+  AdMob's privacy form and "reset best".
+
+To test locally, run `npm run preview:youtube` and open the page in the
+Playables SDK test suite (see the Playables developer docs).
 
 ## Android
 

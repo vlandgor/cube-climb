@@ -1,0 +1,39 @@
+# Builds the YouTube Playables bundle: the game with the Playables SDK in place of AdMob and
+# localStorage (src/platform/youtube.ts). Runs on pushes to the youtube-playables branch, or
+# by hand from any branch (Actions -> YouTube Playables build -> Run workflow).
+#
+# Download cube-climb-youtube-<version>.zip from the run's Artifacts and upload it in the
+# Playables Developer Portal. The build fails if the bundle breaks a Playables size limit.
+name: YouTube Playables build
+
+on:
+  push:
+    branches: ["youtube-playables"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      # type-check, VITE_CHANNEL=youtube build into dist-youtube/, size check, zip
+      - run: npm run build:youtube
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cube-climb-youtube
+          path: cube-climb-youtube-*.zip
+          if-no-files-found: error

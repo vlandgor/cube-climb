@@ -1,5 +1,5 @@
 import { GS } from "../core/state";
-import { AU, sfx } from "../audio/audio";
+import { AU, audioResume, sfx } from "../audio/audio";
 import { endRun, goMenu, pauseRun, resumeRun } from "../game/run";
 import { ADS } from "./ads";
 
@@ -21,6 +21,6 @@ export function initNative(){
     if(!App || !App.addListener) return;
     App.addListener("backButton", function(){ sfx("click"); onBack(); });
     App.addListener("pause", function(){ pauseRun(); if(AU.ctx) AU.ctx.suspend(); });
-    App.addListener("resume", function(){ if(AU.ctx) AU.ctx.resume(); });
+    App.addListener("resume", function(){ audioResume(); });
   })();
 }
