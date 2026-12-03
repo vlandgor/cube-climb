@@ -87,9 +87,9 @@ export function drawHint(h: Hint){
   var edge=Math.max(100,tw/2+12);                  // keep the whole pill on screen, whatever the language
   X=Math.max(edge,Math.min(GS.W-edge,X)); Y=Math.max(HUD_CLEAR+18,Y);
   ctx.translate(X,Y); ctx.scale(1+0.06*k,1+0.06*k);
-  ctx.shadowColor="rgba(255,190,90,"+(0.35+0.4*k)+")"; ctx.shadowBlur=14;
-  ctx.fillStyle="#ffbe5a"; rr(-tw/2,-th/2,tw,th,th/2); ctx.fill();
-  ctx.shadowBlur=0; ctx.fillStyle="#1a1206"; ctx.fillText(main,0,1);
+  ctx.shadowColor="rgba(255,209,102,"+(0.35+0.4*k)+")"; ctx.shadowBlur=14;
+  ctx.fillStyle="#ffd166"; rr(-tw/2,-th/2,tw,th,th/2); ctx.fill();
+  ctx.shadowBlur=0; ctx.fillStyle="#2a2000"; ctx.fillText(main,0,1);
   if(sub){
     ctx.font="600 12px system-ui,sans-serif"; ctx.fillStyle="rgba(255,236,200,.92)";
     ctx.fillText(sub,0,th/2+12);

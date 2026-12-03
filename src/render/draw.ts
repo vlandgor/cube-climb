@@ -100,7 +100,7 @@ export function draw(){
       ctx.fillStyle = blink ? "rgba(255,210,190,.95)"
                    : (q.hits!>=1 ? "rgba(214,124,94,.95)" : "rgba(201,166,122,.85)");
     }else{
-      ctx.fillStyle = fork ? (q.v?"rgba(255,177,75,.95)":"rgba(255,177,75,.6)")
+      ctx.fillStyle = fork ? (q.v?"rgba(255,209,102,.95)":"rgba(255,209,102,.6)")
                            : (q.v?"rgba(90,209,168,.9)":"rgba(120,136,170,.55)");
     }
     var plain = !elev && !q.spr && !q.rat && !q.dn && !q.spk && !q.frag;
@@ -119,7 +119,7 @@ export function draw(){
       }
       ctx.stroke();
     }
-    if(q.frag && fork){ ctx.strokeStyle="rgba(255,177,75,.9)"; ctx.lineWidth=1.5;
+    if(q.frag && fork){ ctx.strokeStyle="rgba(255,209,102,.9)"; ctx.lineWidth=1.5;
       rr(X-P.platW/2,Y,P.platW,P.platH,4); ctx.stroke(); }
     if(q.spk){                        // spikes: ease up/down, red-tipped when deadly
       var up2 = GS.gt<q.spUntil! ? 1 : 0;
@@ -270,7 +270,7 @@ export function draw(){
     if(ghostFrom!==hint.from){ ghostFrom=hint.from; ghostT0=GS.gt; }
     var gs=Math.min(P.platW*0.5,26), gp=ghostAt(hint,GS.gt-ghostT0);
     if(gp.puff>=0 && gp.puff<0.32){                // the tap: same ring as a real air jump
-      ctx.strokeStyle="rgba(255,190,90,"+(0.8*(1-gp.puff/0.32))+")"; ctx.lineWidth=2.5;
+      ctx.strokeStyle="rgba(255,209,102,"+(0.8*(1-gp.puff/0.32))+")"; ctx.lineWidth=2.5;
       ctx.beginPath(); ctx.ellipse(sx(gp.px!),sy(gp.py!)-6,P.stepX*2.6*gp.puff,P.stepX*1.17*gp.puff,0,0,6.3); ctx.stroke();
     }
     ctx.globalAlpha=0.7*Math.max(0,Math.min(1,gp.alpha));
@@ -338,7 +338,7 @@ export function draw(){
   else{
     var dz=danger(row);
     hp.textContent=Math.round(dz*100)+"%";
-    hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+    hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffa24b" : "";   // warning orange: gold means reward
   }
 }
 // LIGHTS OUT: darkness everywhere except a soft glow around the cube. hazards and enemies
