@@ -10,6 +10,7 @@ import { addStat, checkUnlocks } from "../ui/skins";
 import { waysUp } from "../world/grid";
 import { calmRows } from "../world/tiles";
 import { clearBeasts } from "../entities/beasts";
+import { hitStop } from "../render/feel";
 import type { Plat } from "../core/types";
 
 // ROCKET — a rare tile that blasts you rocketRows up the climb. you fly through
@@ -41,22 +42,27 @@ function pickLanding(gy: number, x: number){
   return null;
 }
 export function launchRocket(q: Plat){
+  var hook=q.rkt===2, rows=hook ? P.hookRows : P.rocketRows;
+  if(hook){                                      // one hook per run: the other branches' go plain
+    GS.taught.hook=1;
+    for(var i=0;i<GS.plats.length;i++) if(GS.plats[i].rkt===2) GS.plats[i].rkt=0;
+  }
   q.rkt=0;                                       // spent: a normal tile from now on
-  GS.rocket={t:0, dur:P.rocketMs/1000, y0:q.y, gy0:q.gy, x:q.x, tgt:null, lockT:0, xLock:0, pt:0};
+  GS.rocket={t:0, dur:P.rocketMs/1000*Math.sqrt(rows/P.rocketRows), rows:rows, y0:q.y, gy0:q.gy, x:q.x, tgt:null, lockT:0, xLock:0, pt:0};
   GS.foes=[]; clearBeasts(); GS.buf=null;
   GS.pl.ground=false; GS.pl.p=null; GS.pl.vx=0; GS.pl.vy=0; GS.pl.boost=0; GS.pl.gapTo=null;
   GS.pl.sq=1.3;
-  sfx("rocket");
-  addStat("rockets");
+  sfx("rocket"); hitStop(P.hitStop);
+  if(!hook) addStat("rockets");                  // the hook is every run's: it doesn't count for Galaxy
   syncPad();
 }
 
 export function flyRocket(dt: number){
   var R=GS.rocket!;
   R.t=Math.min(1, R.t+dt/R.dur);
-  var planned=R.y0+P.rocketRows*P.stepY, endY=planned;
+  var planned=R.y0+R.rows*P.stepY, endY=planned;
   if(!R.tgt && R.t>=0.5){                      // halfway up: choose where to come down
-    R.tgt=pickLanding(R.gy0+P.rocketRows, R.x);
+    R.tgt=pickLanding(R.gy0+R.rows, R.x);
     if(R.tgt) calmRows(R.tgt.gy-P.rocketSafe, R.tgt.gy+P.rocketSafe);
     R.lockT=R.t; R.xLock=R.x;
   }

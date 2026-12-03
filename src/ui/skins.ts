@@ -7,6 +7,7 @@ import { save, writeSave } from "../storage/save";
 import { $, show } from "./dom";
 import { t } from "../i18n";
 import type { Key } from "../i18n/format";
+import { markSkinsSeen } from "./menuFx";
 
 // SKINS UI — unlock toasts, the skins grid and the animated menu logo.
 function skinName(id: string){ return t(("skin."+id) as Key); }
@@ -42,6 +43,7 @@ export function checkUnlocks(){
   }
 }
 export function openSkins(){
+  markSkinsSeen(); writeSave();                  // the menu's "new" dot is answered
   var grid=$("skinGrid"), n=0, cur=curSkin();
   grid.innerHTML="";
   SKINS.forEach(function(s){
@@ -63,6 +65,11 @@ export function openSkins(){
     sub.textContent = s===cur ? t("skins.selected") : earned ? t("skins.wear")
       : goalText(s) + (open && IS_DEV ? " (dev)" : "");
     b.appendChild(sub);
+    if(!earned){                                 // how far along the goal is
+      var bar=document.createElement("div"); bar.className="prog";
+      var fill=document.createElement("i"); fill.style.width=Math.round(100*Math.min(1,shown(s)/s.req))+"%";
+      bar.appendChild(fill); b.appendChild(bar);
+    }
     b.addEventListener("click",function(e){ e.preventDefault(); if(!open){ sfx("reject"); return; }
       save.skin=s.id; writeSave(); sfx("click"); openSkins(); });
     grid.appendChild(b);
@@ -70,18 +77,24 @@ export function openSkins(){
   $("skinsInfo").innerHTML=t("skins.count",{n:n, total:SKINS.length});
   show("sSkins");
 }
+/** the locked skin you're closest to, after a run (steps already banked), or null when all are yours */
+export function nextGoal(){
+  var st=save.stats||{}, best: Skin | null=null, bf=-1, bh=0;
+  for(var i=0;i<SKINS.length;i++){
+    var s=SKINS[i];
+    if(s.req===0 || (save.unl && save.unl[s.id])) continue;
+    var have = s.goal ? (st[s.goal]||0) : Math.max(save.best||0, GS.best||0);
+    if(have>=s.req) continue;                    // already there: it unlocks, it isn't a goal
+    if(have/s.req>bf){ bf=have/s.req; best=s; bh=have; }
+  }
+  if(!best) return null;
+  return { label: best.goal ? t(("skins.goal."+best.goal) as Key) : t("skins.reach",{n:best.req}), have: Math.min(bh,best.req), req: best.req };
+}
+// progress as the skins screen shows it: a height goal counts your best ever, since any run can reach it
+function shown(s: Skin){ return s.goal ? progress(s) : Math.max(save.best||0, GS.best||0); }
 function goalText(s: Skin){
-  if(!s.goal) return t("skins.reach",{n:s.req});
-  return t(("skins.goal."+s.goal) as Key) + " " + Math.min(progress(s),s.req) + "/" + s.req;
+  var n=Math.min(shown(s),s.req) + "/" + s.req;
+  if(!s.goal) return t("skins.reach",{n:s.req});          // the bar shows how close your best is
+  return t(("skins.goal."+s.goal) as Key) + " " + n;
 }
-// the menu's logo is the cube you're wearing, bobbing over a landing tile
-export function drawLogo(){
-  var cv=$<HTMLCanvasElement>("logoCv"); if(!cv || !cv.getContext) return;
-  var c=cv.getContext("2d"); if(!c) return;
-  c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,120,104);
-  var t=GS.now, b=Math.abs(Math.sin(t*2.1)), y=78-b*26, sq=Math.max(0,1-b*5)*0.25;
-  var w=40*(1+sq), h=40*(1-sq);
-  c.fillStyle="rgba(90,209,168,.9)"; rrc(c,30,82,60,10,5); c.fill();
-  c.fillStyle="rgba(0,0,0,"+(0.28-b*0.15)+")"; c.beginPath(); c.ellipse(60,82,22-b*8,3,0,0,6.3); c.fill();
-  paintCube(c,curSkin().id,60,y+2,w,h,t,0);
-}
+// the menu's logo lives in ui/menuFx.ts

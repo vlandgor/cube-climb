@@ -146,8 +146,8 @@ ad is available, the revive is free. In a browser there are no ads.
 Create the revive unit in AdMob → Apps → Cube Climb → Ad units → **Interstitial**, and
 under its ad type settings **turn video off** (image and text only). That keeps the ads
 short and closeable after a few seconds; with video on, some ads make you wait about 5
-seconds or more before the skip button. Put its ID in `ADS.adUnitId`. Until it's set,
-release builds show no ad and revive is free.
+seconds or more before the skip button. Its ID, `ca-app-pub-8265696902451604/7737447147`
+("Revive"), is in `ADS.adUnitId` in `src/platform/ads.ts`.
 
 On first launch the app asks for ad consent where the law requires it (Google's UMP), and
 Settings then shows **Ad privacy choices**.

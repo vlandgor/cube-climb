@@ -10,10 +10,11 @@ export interface Plat {
   v: boolean;                    // visited
   vt?: number;                   // when it was first landed on: skin paint animates in from here
   lt?: number;                   // when it was last landed on (the Ghost skin's footprints fade from here)
+  bt?: number;                   // when it last took a landing: it dips and springs back (render/feel.ts)
 
   frag?: number; hits?: number; fuse?: number;          // fragile: cracks, then collapses
   spr?: number;                                          // spring: next jump spans two steps
-  rkt?: number;                                          // a rocket pickup sits here: blasts you far up the climb
+  rkt?: number;                                          // a rocket pickup sits here: blasts you far up the climb (2 = the short hook rocket)
   shd?: number;                                          // a shield pickup sits here: the next shieldRows rows are calm
   rat?: number;                                          // ratchet: up only
   dn?: number;                                           // down only
@@ -52,6 +53,7 @@ export interface Tip {
   trail: Plat[];                 // own recent platforms, exempt from branch separation
   age: number; mate: Tip | null; mergeAt: number;
   gapTaught: boolean;
+  hooked?: boolean;              // this branch has its hook rocket (every branch gets one)
 }
 
 export interface Intent { dir: number; up: boolean; plat?: Plat | null; }
@@ -77,6 +79,7 @@ export interface Ride { lift: Plat; toGy: number; from: number; to: number; t: n
 /** A rocket flight in progress. */
 export interface Rocket {
   t: number; dur: number;        // progress 0..1, length in seconds
+  rows: number;                  // how far it flies
   y0: number; gy0: number;       // where it took off
   x: number;                     // current x (steers along the stairs)
   tgt: Plat | null;              // the landing, chosen halfway up
@@ -97,4 +100,6 @@ export interface Save {
   djDone?: number;
   lang?: string;        // chosen language code; absent = follow the device
   stats?: Record<string, number>;   // lifetime counters for skin goals: frag, bats, rockets, steps
+  vib?: number;          // 0 = vibration off (menu taps)
+  seen?: Record<string, number>;    // unlocked skins already looked at in the skins screen (the menu's "new" dot)
 }

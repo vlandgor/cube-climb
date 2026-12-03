@@ -2,7 +2,7 @@ import { GS } from "../core/state";
 import { P } from "../config/params";
 import { rnd } from "../core/math";
 import { markTurn } from "../entities/walker";
-import { sched } from "./difficulty";
+import { rewardBoost, sched } from "./difficulty";
 import { addPlat, adjHole, deathY, dnOK, fallAt, fragOK, isHole, isTipPlat, key, nearObstacle, removePlat, waysUp } from "./grid";
 import { clearShaft, shielded } from "./tiles";
 import type { Plat, Tip } from "../core/types";
@@ -121,7 +121,7 @@ function extend(t: Tip){
         for(var s=-1;s<=1;s+=2){
           var c=addPlat(j.x+s*P.stepX, fy, s);
           var nt=newTip(c, s, rnd(P.segMin,P.segMax)-1, t.trail.slice());
-          nt.gapTaught=t.gapTaught;
+          nt.gapTaught=t.gapTaught; nt.hooked=t.hooked;
           remember(nt,c); GS.tips.push(nt);
         }
         return;
@@ -169,15 +169,19 @@ function extend(t: Tip){
       }
     }
     var reward = lesson==="rkt" || lesson==="shd";
-    if(lesson && (reward || !shielded(gy))){ if(place(p,lesson)) GS.taught[lesson]=1; }
+    // the hook: the first tile at hookRow on every branch, so whichever way you went has one.
+    // the first you ride clears the rest (game/rocket.ts)
+    var hook = P.rocket && P.hookRow>0 && !GS.taught.hook && !t.hooked && gy>=P.hookRow*P.pace;
+    if(hook){ if(place(p,"hook")) t.hooked=true; }       // outranks any lesson
+    else if(lesson && (reward || !shielded(gy))){ if(place(p,lesson)) GS.taught[lesson]=1; }
     else if(shielded(gy)){                       // calm stretch: only helpers
       var rs=Math.random(), cs=0;
       if(P.spring){ cs+=sched(gy,P.sprStart,P.sprFull,P.springChance,P.springMin,0); if(rs<cs) place(p,"spr"); }
     }
     else{
-      var r=Math.random(), cum=0, kind=null;
-      if(P.shield && gy>GS.shieldTo){ cum+=sched(gy,P.shdStart,P.shdFull,P.shieldChance,P.shieldMax,0); if(r<cum) kind="shd"; }
-      if(!kind && P.rocket){ cum+=sched(gy,P.rktStart,P.rktFull,P.rocketChance,P.rocketMax,0); if(r<cum) kind="rkt"; }
+      var r=Math.random(), cum=0, kind=null, rb=rewardBoost(gy);
+      if(P.shield && gy>GS.shieldTo){ cum+=rb*sched(gy,P.shdStart,P.shdFull,P.shieldChance,P.shieldMax,0); if(r<cum) kind="shd"; }
+      if(!kind && P.rocket){ cum+=rb*sched(gy,P.rktStart,P.rktFull,P.rocketChance,P.rocketMax,0); if(r<cum) kind="rkt"; }
       if(!kind && P.fragile){ cum+=sched(gy,P.fragStart,P.fragFull,P.fragChance,P.fragMax,1); if(r<cum) kind="frag"; }
       if(!kind && P.elev){ cum+=sched(gy,P.elevStart,P.elevFull,P.elevChance,P.elevPeak,1); if(r<cum) kind="elev"; }
       if(!kind && P.spring){ cum+=sched(gy,P.sprStart,P.sprFull,P.springChance,P.springMin,0); if(r<cum) kind="spr"; }
@@ -202,6 +206,7 @@ function place(p: Plat, kind: string){
   else if(kind==="elev"){ if(adjHole(p.gx,p.gy)) return false; p.eseed=1; }  // its home cell becomes a gap
   else if(kind==="spr") p.spr=1;
   else if(kind==="rkt") p.rkt=1;
+  else if(kind==="hook") p.rkt=2;                 // the short hook rocket (game/rocket.ts)
   else if(kind==="shd") p.shd=1;
   else if(kind==="rat") p.rat=1;
   else if(kind==="dn"){ if(!dnOK(p)) return false; p.dn=1; }
@@ -211,6 +216,7 @@ function place(p: Plat, kind: string){
 
 export function grow(){
   while(GS.clearQ.length) clearShaft(GS.clearQ.pop()!);
+  if(GS.tut>=0) return;                         // the tutorial's levels are built by hand
   var guard=0;
   while(guard++<800){
     var t=null;
@@ -233,7 +239,7 @@ export function grow(){
     if(!isHole(GS.pl.p.gx+d,GS.pl.p.gy+1)){
       var np=addPlat(GS.pl.p.x+d*P.stepX, GS.pl.p.y+P.stepY, d);
       var st=newTip(np, d, rnd(P.segMin,P.segMax)-1, [GS.pl.p,np]);
-      st.gapTaught=true; GS.tips.push(st);
+      st.gapTaught=true; st.hooked=true; GS.tips.push(st);
     }
   }
   // drop platforms far below the death line (never one a tip or the player needs)

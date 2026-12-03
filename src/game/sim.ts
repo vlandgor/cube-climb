@@ -10,6 +10,9 @@ import { exec, held, resolve } from "./movement";
 import { endRun, noteLanding, offerRevive } from "./run";
 import { curSkin } from "../render/skins";
 import { spawnBurst } from "../render/burst";
+import { feelDie, feelLand, noteAir } from "../render/feel";
+import { flashBtn } from "../ui/pad";
+import { tutFell } from "./tutorial";
 import { save, writeSave } from "../storage/save";
 import { syncPad } from "../ui/pad";
 import { checkUnlocks } from "../ui/skins";
@@ -20,10 +23,12 @@ import { breakPlat, parkLift, raiseShield, touchFragile, tryRide } from "../worl
 // SIMULATION — one fixed step of the world: physics, landings, hazards, creatures, death.
 export function step(dt: number){
   if(GS.state!=="play") return;
+  noteAir();
   var py=GS.pl.y;
   GS.pl.vy-=P.grav*dt;
   GS.pl.x+=GS.pl.vx*dt; GS.pl.y+=GS.pl.vy*dt;
-  if(GS.pl.sq>0) GS.pl.sq-=dt*7;
+  if(GS.pl.sq>0) GS.pl.sq=Math.max(0,GS.pl.sq-dt*7);          // landing squash eases out
+  else if(GS.pl.sq<0) GS.pl.sq=Math.min(0,GS.pl.sq+dt*5.5);   // takeoff stretch eases out
   if(GS.reject>0) GS.reject-=dt;
   GS.gt+=dt;
 
@@ -98,7 +103,7 @@ export function step(dt: number){
         if(GS.pl.y>GS.maxY) GS.maxY=GS.pl.y;
         var h=Math.round(GS.pl.y/P.stepY); if(h>GS.best){ GS.best=h; checkUnlocks(); }
         GS.pl.boost = q.spr ? 1 : 0;
-        if(landed){ spawnBurst(curSkin().burst, GS.pl.x, GS.pl.y); sfx(q.spr ? "charge" : "land"); }
+        if(landed){ spawnBurst(curSkin().burst, GS.pl.x, GS.pl.y); sfx(q.spr ? "charge" : "land"); feelLand(q); }
         noteLanding(q);
         if(GS.pl.gapTo===q.gx+","+q.gy) learnedAirJump();
         GS.pl.gapTo=null;
@@ -109,7 +114,8 @@ export function step(dt: number){
         tryRide(q);                       // an elevator always rides; it outranks a buffered tap
         if(!riding() && GS.buf){
           if(GS.now-GS.buf.t <= P.buffer/1000){
-            exec(GS.buf.two ? resolve(GS.buf.dir, held[String(-GS.buf.dir)]) : {dir:GS.buf.dir,up:GS.buf.up});
+            var bb=GS.buf;
+            if(exec(bb.two ? resolve(bb.dir, held[String(-bb.dir)]) : {dir:bb.dir,up:bb.up}) && !bb.two) flashBtn(bb.dir,bb.up);
           } else GS.buf=null;
         }
         if(!riding() && GS.pl.ground && P.auto) GS.autoT=P.autoDelay/1000;
@@ -141,13 +147,13 @@ export function step(dt: number){
     }
   }
   grow();
-  if(GS.pl.y < deathY()) die();
+  if(GS.pl.y < deathY()){ if(GS.tut>=0) tutFell(); else die(); }
 }
 
 export function die(reason?: string){
   if(GS.state!=="play") return;
   GS.state="dead"; GS.flash=1; GS.buf=null;
-  sfx("death");
+  sfx("death"); feelDie();
   GS.deathWhy=reason||"fell";
   if(GS.best>(save.best||0)){ save.best=GS.best; writeSave(); }   // saved now, celebrated at the end
   setTimeout(function(){                                  // let the death land first

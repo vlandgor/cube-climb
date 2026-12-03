@@ -14,7 +14,7 @@ export function fallAt(gy: number){
   var lo=Math.min(P.fallMin,P.fallSteps), full=Math.max(1,P.fallFull*P.pace);
   return mix(P.fallSteps, lo, smooth01(gy/full));
 }
-export function deathY(){return GS.maxY - fallAt(GS.maxY/P.stepY)*P.stepY;}
+export function deathY(){ if(GS.tutLine!==null) return GS.tutLine; return GS.maxY - fallAt(GS.maxY/P.stepY)*P.stepY;}
 
 export function addPlat(x: number, y: number, dir: number): Plat{
   var k=key(x,y);

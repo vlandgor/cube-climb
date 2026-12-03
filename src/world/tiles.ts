@@ -3,6 +3,7 @@ import { sfx } from "../audio/audio";
 import { P } from "../config/params";
 import { syncPad } from "../ui/pad";
 import { addStat } from "../ui/skins";
+import { chips, hitStop } from "../render/feel";
 import { adjHole, isTipPlat, key, makeHole, removePlat } from "./grid";
 import type { Plat } from "../core/types";
 
@@ -14,7 +15,7 @@ export function breakPlat(q: Plat){
   var i=GS.plats.indexOf(q); if(i>=0) GS.plats.splice(i,1);
   makeHole(q);                     // gone for good; nothing regrows here
   sfx("crumble");
-  addStat("frag");                 // only your landings light a fuse, so every break is yours
+  if(GS.tut<0) addStat("frag");    // only your landings light a fuse, so every break is yours (practice doesn't count)
   for(i=0;i<2;i++){
     GS.debris.push({x:q.x+(i?1:-1)*P.platW*0.25, y:q.y, w:P.platW*0.5,
                  vx:(i?1:-1)*(30+Math.random()*40), vy:-20-Math.random()*40,
@@ -26,7 +27,7 @@ export function breakPlat(q: Plat){
 export function touchFragile(q: Plat){
   if(!q.frag) return;
   q.hits=(q.hits||0)+1;
-  if(q.hits===1) sfx("crack");
+  if(q.hits===1){ sfx("crack"); chips(q,4); }
   if(q.hits>=2 && q.fuse===undefined){
     q.fuse=GS.gt+P.breakMs/1000;
     GS.fuses.push(q);
@@ -123,6 +124,6 @@ export function raiseShield(q: Plat){
   GS.shieldTo=Math.max(GS.shieldTo, q.gy+P.shieldRows);
   calmRows(q.gy, GS.shieldTo);
   GS.foes=[];
-  sfx("shield");
+  sfx("shield"); hitStop(P.hitStop);
 }
 export function shielded(gy: number){ return gy<=GS.shieldTo; }

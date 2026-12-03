@@ -14,8 +14,8 @@ export function syncPad(){
   for(var i=0;i<b4.length;i++){
     var el=b4[i], d=+el.getAttribute("data-d")!, u=+(el.getAttribute("data-u")!)===1;
     var has = cur ? !!avail(cur,d,u) : true;       // airborne: every button is live
-    var hit=el.classList.contains("hit");
-    el.className = (P.dim && !has ? "off " : "") + (hit?"hit ":"") +
+    var hit=el.classList.contains("hit"), fire=el.classList.contains("fire");
+    el.className = (P.dim && !has ? "off " : "") + (hit?"hit ":"") + (fire?"fire ":"") +
       (GS.buf && GS.buf.dir===d && GS.buf.up===u ? "buf " : "") + (GS.hintBtn===d+","+u ? "hint" : "");
     el.querySelector("i")!.textContent = cur ? (has?"":t("pad.none")) : "";
   }
@@ -34,6 +34,15 @@ export function syncPad(){
   };
   L.querySelector("i")!.textContent=lab(-1,held["1"]);
   R.querySelector("i")!.textContent=lab(1,held["-1"]);
+}
+// a buffered press just fired on landing: the button blinks, so you learn you can play ahead
+export function flashBtn(d: number, u: boolean){
+  if(!P.juice) return;
+  var el=document.querySelector<HTMLElement>('#pad4 button[data-d="'+d+'"][data-u="'+(u?1:0)+'"]');
+  if(!el) return;
+  el.classList.remove("fire"); void el.offsetWidth;          // restart the animation
+  el.classList.add("fire");
+  setTimeout(function(){ el!.classList.remove("fire"); }, 180);
 }
 export function initPad(){
   var b4=document.querySelectorAll<HTMLElement>("#pad4 button");

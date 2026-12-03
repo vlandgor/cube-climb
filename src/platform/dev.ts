@@ -1,5 +1,4 @@
 import { GS } from "../core/state";
-import { P } from "../config/params";
 
 // ---------------------------------------------------------------------------
 // DEV CHANNEL — the build on GitHub Pages that the "Cube Climb Dev" app loads. The
@@ -32,16 +31,8 @@ function checkForUpdate(){
 
 export function initDev(){
   if(!IS_DEV) return;
-  // TEMPORARY, for testing new features in Cube Climb Dev only (the Play build is untouched):
-  // elevators, the new enemies and the pickups all show up early in every run.
-  // remove before release.
-  P.elevStart=12; P.elevChance=0.06; P.elevPeak=0.06;
-  // in order: sleeper ~8, a shield ~40, bats in the dark zone from 50, a rocket ~60
-  // (enemies stay away during a shield, so they come first)
-  P.slpStart=8; P.slpChance=0.35;
- 
-  P.teachRewards=true; P.shdStart=40; P.rktStart=60;
-  P.darkZones=[[50,30],[120,30]];   // lights out: real game at 300 (50 rows) and 600 (100 rows)
+  // Dev plays exactly like the Play build, so the difficulty curve can be judged as players
+  // will feel it. (the early-features overrides used while building the new mechanics are gone.)
   // which branch and commit is running, on the main menu only
   var tag = document.createElement("div");
   tag.textContent = "DEV · " + (BRANCH ? BRANCH + " · " : "") + COMMIT;

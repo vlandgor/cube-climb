@@ -38,6 +38,8 @@ export const GS = {
   reject: 0,
   ride: null as Ride | null,
   rocket: null as Rocket | null,
+  tut: -1,                                 // tutorial step being played (game/tutorial.ts), -1 = none
+  tutLine: null as number | null,          // the tutorial's red line, replacing the death line
   shieldTo: -1,                            // rows up to this one are calm (shield tile); -1 = none
   lastLift: null as Plat | null,
   taught: {} as Record<string, number>,    // mechanics this run has introduced

@@ -2,12 +2,14 @@ import { GS, riding } from "../core/state";
 import { $ } from "../ui/dom";
 import { P } from "../config/params";
 import { djHint, drawHint, ghostAt } from "../game/airLesson";
+import { drawTutorial, tutCam, tutHint } from "../game/tutorial";
 import { avail, held, resolve, targetOf } from "../game/movement";
 import { zoom } from "./camera";
 import { ctx } from "./canvas";
 import { curSkin, paintCube } from "./skins";
 import { drawPath, paintTile } from "./paint";
 import { drawBursts } from "./burst";
+import { cubeHidden, dipY, drawOver, drawScreen, drawUnder, shakeWorld } from "./feel";
 import { allBest } from "../storage/save";
 import { syncPad } from "../ui/pad";
 import { danger, darkness } from "../world/difficulty";
@@ -39,6 +41,7 @@ export function draw(){
   else if(dx>halfW) tgtX=GS.pl.x-halfW;
   else if(dx<-halfW) tgtX=GS.pl.x+halfW;
 
+  var tc=tutCam(); if(tc){ tgtX=tc.x; tgtY=tc.y; }  // the tutorial frames each little level whole
   var k = 1-Math.pow(1-P.camLerp, GS.fdt*60);       // damping, frame-rate independent
   GS.camY+=(tgtY-GS.camY)*k; GS.camX+=(tgtX-GS.camX)*k;
   var sx=function(x: number){return GS.W*0.5+(x-GS.camX);},
@@ -51,6 +54,7 @@ export function draw(){
   // the world is drawn zoomed around the cube's framing point; the HUD is not
   ctx.save();
   ctx.translate(GS.W*0.5,GS.H*P.camPos); ctx.scale(z,z); ctx.translate(-GS.W*0.5,-GS.H*P.camPos);
+  shakeWorld();
 
   ctx.strokeStyle="rgba(255,255,255,.035)"; ctx.lineWidth=1;
   var gs=P.stepY*5, y0=Math.floor((GS.camY-2*GS.H)/gs)*gs;
@@ -72,8 +76,12 @@ export function draw(){
   for(var i=0;i<GS.plats.length;i++){
     var q=GS.plats[i];
     var isLift = GS.ride && GS.ride.lift===q;
-    var Y=sy(isLift?GS.ride!.y:q.y), X=sx(q.x);
+    var Y=sy(isLift?GS.ride!.y:q.y)+dipY(q), X=sx(q.x);
     if(Y<-GS.H||Y>2*GS.H||X<-GS.W||X>2*GS.W) continue;
+    if(q.frag && q.fuse!==undefined && P.juice){     // about to go: it shudders harder and harder
+      var fz=1-Math.max(0,(q.fuse-GS.gt)/(P.breakMs/1000));
+      X+=Math.sin(GS.gt*75)*(1+2.5*fz);
+    }
     var fork = P.junc && waysUp(q)>1;
     var elev=isElev(q);
     if(elev){
@@ -105,6 +113,10 @@ export function draw(){
       ctx.lineTo(X-P.platW*0.08,Y+P.platH*0.62);
       ctx.lineTo(X+P.platW*0.10,Y+P.platH*0.28);
       ctx.lineTo(X+P.platW*0.28,Y+P.platH);
+      if(q.fuse!==undefined){                      // lit: the crack spreads
+        ctx.moveTo(X-P.platW*0.08,Y+P.platH*0.62); ctx.lineTo(X-P.platW*0.34,Y+P.platH);
+        ctx.moveTo(X+P.platW*0.10,Y+P.platH*0.28); ctx.lineTo(X+P.platW*0.40,Y+P.platH*0.1);
+      }
       ctx.stroke();
     }
     if(q.frag && fork){ ctx.strokeStyle="rgba(255,177,75,.9)"; ctx.lineWidth=1.5;
@@ -251,7 +263,8 @@ export function draw(){
   drawBursts(sx,sy);
 
   // the air-jump lesson: which button glows, and a ghost doing the move from your tile
-  var hint=djHint(), hb=hint?hint.btn:null;
+  drawTutorial(sx,sy);                           // the tutorial's goal ring
+  var hint=tutHint()||djHint(), hb=hint?hint.btn:null;
   if(hb!==GS.hintBtn){ GS.hintBtn=hb; syncPad(); }
   if(hint && !hint.air){
     if(ghostFrom!==hint.from){ ghostFrom=hint.from; ghostT0=GS.gt; }
@@ -265,13 +278,14 @@ export function draw(){
     ctx.globalAlpha=1;
   }else ghostFrom=null;
 
-  var s=Math.min(P.platW*0.5,26), sq=Math.max(0,GS.pl.sq), sqk=sk.squish||0.28;
+  var s=Math.min(P.platW*0.5,26), sq=GS.pl.sq, sqk=sk.squish||0.28;
+  if(sq<0){ sq = P.juice ? Math.max(-1,sq) : 0; sqk=0.3; }   // stretch on takeoff: the same for every skin
   var w=s*(1+sqk*sq), h=s*(1-sqk*sq);
   if(sk.squish && !GS.pl.ground && !riding() && !GS.rocket){      // squishy skins also stretch with speed in the air
     var st=Math.min(1,Math.abs(GS.pl.vy)/1100)*(sk.squish-0.28); w*=1-st; h*=1+st;
   }
   var shake = GS.reject>0 ? Math.sin(GS.reject*90)*5 : 0;
-  var X=sx(GS.pl.x)+shake, Y=sy(GS.pl.y);
+  var X=sx(GS.pl.x)+shake, Y=sy(GS.pl.y)+(GS.pl.ground ? dipY(GS.pl.p) : 0);   // rides the tile's dip
   if(Math.round(GS.pl.y/P.stepY)<=GS.shieldTo){   // shield: a soft bubble around the cube
     ctx.strokeStyle="rgba(130,190,255,"+(0.45+0.2*Math.sin(GS.now*5))+")"; ctx.lineWidth=2.5;
     ctx.beginPath(); ctx.arc(X,Y-s*0.5,s*1.05,0,6.3); ctx.stroke();
@@ -292,6 +306,8 @@ export function draw(){
     ctx.globalAlpha=1;
   }
 
+  drawUnder(sx,sy,w,h);                          // record line, pixel dust, streak afterimages
+  if(!cubeHidden()){
   ctx.fillStyle="rgba(0,0,0,.3)";
   ctx.beginPath(); ctx.ellipse(sx(GS.pl.x),Y+3,w*0.5,3.5,0,0,6.3); ctx.fill();
   if(GS.gt<GS.reviveGrace && GS.state==="play") ctx.globalAlpha = (GS.gt*12)%2<1 ? 0.35 : 1;   // grace blink
@@ -303,10 +319,13 @@ export function draw(){
     rr(X-w/2-3,Y-h-3,w+6,h+6,7); ctx.stroke();
   }
   ctx.globalAlpha=1;
+  }
 
   drawDark(sx,sy,s);
+  drawOver(sx,sy);                               // milestone numbers and death shards, even in the dark
 
   ctx.restore();                                 // back to screen space
+  drawScreen();                                  // fall vignette, dark-zone flicker, relief flash
   if(hint) drawHint(hint);
   if(GS.flash>0){ ctx.fillStyle="rgba(255,107,107,"+(GS.flash*0.3)+")"; ctx.fillRect(0,0,GS.W,GS.H); GS.flash-=0.03; }
 
@@ -372,6 +391,11 @@ function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: nu
       ctx.strokeStyle="rgba(200,130,255,"+(0.5+0.5*pl)+")"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
       ctx.beginPath(); ctx.moveTo(-GS.W,Y); ctx.lineTo(2*GS.W,Y); ctx.stroke(); ctx.setLineDash([]);
       var ex=w.dir>0 ? 14 : GS.W-14;                    // an arrow on the side it comes from
+      if(P.juice){                                       // a fuse burning in from that side: when it reaches the middle, it comes
+        var fu=1-Math.max(0,w.t/(P.swoopTele/1000));
+        ctx.strokeStyle="rgba(225,175,255,.9)"; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.moveTo(ex,Y); ctx.lineTo(ex+w.dir*fu*Math.abs(GS.W*0.5-ex),Y); ctx.stroke();
+      }
       ctx.fillStyle="rgba(210,150,255,"+(0.5+0.5*pl)+")";
       ctx.beginPath(); ctx.moveTo(ex+w.dir*10,Y); ctx.lineTo(ex-w.dir*4,Y-8); ctx.lineTo(ex-w.dir*4,Y+8); ctx.fill();
       continue;
@@ -388,17 +412,27 @@ function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: nu
     var shake = z.st==="wake" ? Math.sin(GS.gt*70)*2.5 : 0;
     ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(ZX,ZY+3,fs*0.5,3.5,0,0,6.3); ctx.fill();
     var breathe = awake ? 0 : Math.sin(GS.gt*2.2)*1.5;
+    // winding up: it crouches lower the closer it is to lunging
+    var cu = z.st==="wake" && P.juice ? 1-Math.max(0,z.t/(P.slpWind/1000)) : 0;
+    var zw=fs*(1+0.18*cu), zh=fs*(1-0.28*cu);
     ctx.fillStyle = z.st==="wake" ? "#e0a030" : "#4fae6a";
-    rr(ZX-fs/2+shake,ZY-fs-breathe,fs,fs+breathe,6); ctx.fill();
+    rr(ZX-zw/2+shake,ZY-zh-breathe,zw,zh+breathe,6); ctx.fill();
     ctx.fillStyle="#123a1e";
+    // you're two steps away: one eye opens and follows you
+    var peek = !awake && P.juice && Math.abs(GS.pl.x-z.x)<=P.stepX*2.2 && Math.abs(GS.pl.y-z.y)<=P.stepY*2.2;
     if(!awake){
-      ctx.fillRect(ZX-fs*0.28,ZY-fs*0.5,7,2); ctx.fillRect(ZX+fs*0.06,ZY-fs*0.5,7,2);
+      if(peek){
+        var lk2 = GS.pl.x<z.x ? -1.2 : 1.2;
+        ctx.beginPath(); ctx.arc(ZX-fs*0.2+lk2,ZY-fs*0.5,2.6,0,6.3); ctx.fill();
+      }else ctx.fillRect(ZX-fs*0.28,ZY-fs*0.5,7,2);
+      ctx.fillRect(ZX+fs*0.06,ZY-fs*0.5,7,2);
       var zt=(GS.gt*0.8+i*0.37)%1;                      // a drifting "z"
       ctx.fillStyle="rgba(200,240,210,"+(1-zt)+")"; ctx.font="bold "+(10+zt*6)+"px system-ui,sans-serif";
       ctx.textAlign="center"; ctx.fillText("z",ZX+fs*0.5+zt*8,ZY-fs-4-zt*18);
     }else{
-      ctx.beginPath(); ctx.arc(ZX-fs*0.2+shake,ZY-fs*0.55,3.4,0,6.3); ctx.fill();
-      ctx.beginPath(); ctx.arc(ZX+fs*0.2+shake,ZY-fs*0.55,3.4,0,6.3); ctx.fill();
+      var ey=ZY-zh*0.55;
+      ctx.beginPath(); ctx.arc(ZX-fs*0.2+shake,ey,3.4,0,6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(ZX+fs*0.2+shake,ey,3.4,0,6.3); ctx.fill();
       if(z.st==="wake"){ ctx.fillStyle="rgba(255,190,80,.95)"; ctx.font="bold 15px system-ui,sans-serif";
         ctx.textAlign="center"; ctx.fillText("!",ZX,ZY-fs-8); }
     }

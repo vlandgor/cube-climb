@@ -48,7 +48,7 @@ describe("format", () => {
     expect([f(1), f(3), f(5), f(21), f(11)]).toEqual(["сходинка", "сходинки", "сходинок", "сходинка", "сходинок"]);
   });
   it("fills placeholders and leaves unknown ones alone", () => {
-    expect(format("en", en["pause.info"], { h: 3, b: 9 })).toBe("Height <b>3</b> · best <b>9</b>");
+    expect(format("en", en["tut.step"], { n: 3, total: 5 })).toBe("Step 3 of 5");
     expect(format("en", "keep {x}", { n: 1 })).toBe("keep {x}");
   });
 });

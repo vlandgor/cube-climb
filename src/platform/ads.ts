@@ -15,10 +15,11 @@ import { IS_DEV } from "./dev";
 // ---------------------------------------------------------------------------
 export const ADS={
   // Cube Climb's "Revive" interstitial unit (AdMob -> Apps -> Cube Climb -> Ad units),
-  // created with video ads turned off. empty = no ad yet, revive stays free.
+  // created with video ads turned off. if no ad loads (new unit, no fill, offline),
+  // revive stays free.
   // the dev channel (Cube Climb Dev) always uses Google's test interstitial, so you never
   // tap your own live ads.
-  adUnitId: IS_DEV ? "ca-app-pub-3940256099942544/1033173712" : "",
+  adUnitId: IS_DEV ? "ca-app-pub-3940256099942544/1033173712" : "ca-app-pub-8265696902451604/7737447147",
   testing: IS_DEV,
   ready:false, loading:false, showing:false, canRequest:false,
   privacyRequired:false, left:0
