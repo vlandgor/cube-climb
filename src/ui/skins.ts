@@ -77,6 +77,19 @@ export function openSkins(){
   $("skinsInfo").innerHTML=t("skins.count",{n:n, total:SKINS.length});
   show("sSkins");
 }
+/** the locked skin you're closest to, after a run (steps already banked), or null when all are yours */
+export function nextGoal(){
+  var st=save.stats||{}, best: Skin | null=null, bf=-1, bh=0;
+  for(var i=0;i<SKINS.length;i++){
+    var s=SKINS[i];
+    if(s.req===0 || (save.unl && save.unl[s.id])) continue;
+    var have = s.goal ? (st[s.goal]||0) : Math.max(save.best||0, GS.best||0);
+    if(have>=s.req) continue;                    // already there: it unlocks, it isn't a goal
+    if(have/s.req>bf){ bf=have/s.req; best=s; bh=have; }
+  }
+  if(!best) return null;
+  return { label: best.goal ? t(("skins.goal."+best.goal) as Key) : t("skins.reach",{n:best.req}), have: Math.min(bh,best.req), req: best.req };
+}
 // progress as the skins screen shows it: a height goal counts your best ever, since any run can reach it
 function shown(s: Skin){ return s.goal ? progress(s) : Math.max(save.best||0, GS.best||0); }
 function goalText(s: Skin){

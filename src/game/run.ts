@@ -14,7 +14,7 @@ import { onMenuShown } from "../ui/menuFx";
 import { IS_DEV } from "../platform/dev";
 import { startTutorial, tutOff } from "./tutorial";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
-import { bankSteps } from "../ui/skins";
+import { bankSteps, nextGoal } from "../ui/skins";
 import { grow, newTip } from "../world/generate";
 import { addPlat, waysUp } from "../world/grid";
 import type { Plat } from "../core/types";
@@ -79,8 +79,13 @@ function revivePoint(){
 export function offerRevive(){
   GS.offerOn=true; GS.offerUntil=GS.now+P.reviveWindow/1000;
   $("revWhy").textContent=t(("death."+GS.deathWhy) as Key);
-  $("revInfo").innerHTML=t("revive.info",{n:GS.best});
-  $("revLabel").textContent = (adMob() && ADS.ready) ? t("revive.ad") : t("revive.free");
+  $("revH").textContent=String(GS.best); $("revB").textContent=String(Math.max(runPrevBest,GS.best));
+  var gap=runPrevBest-GS.best;                       // how close: the reason to say yes
+  $("revClose").innerHTML = GS.best>runPrevBest && runPrevBest>0 ? t("revive.ahead")
+    : gap>0 && runPrevBest>0 ? t("revive.close",{n:gap, u:t("over.unit",{n:gap})}) : "";
+  var ad=adMob() && ADS.ready;
+  $("revLabel").textContent = (ad ? t("revive.ad") : t("revive.free")).replace(/^▶\s*/,"");
+  $("revAdIcon").style.display = ad ? "" : "none";
   show("sRevive");
 }
 export function doRevive(){
@@ -103,14 +108,34 @@ export function endRun(){                            // the run is really over: 
   bankSteps();
   var isNew = GS.best>runPrevBest && GS.best>0;
   $("overWhy").textContent=t(("death."+GS.deathWhy) as Key);
-  $("overH").textContent=String(GS.best);
   $("overUnit").textContent=t("over.unit",{n:GS.best});
-  $("overBest").innerHTML = isNew ? '<span class="badge">'+t("over.newBest")+'</span>'
-                                  : '<span class="bestline">'+t("over.best",{n:save.best||0})+'</span>';
+  $("overH").classList.toggle("gold", isNew);         // a new best: the number turns gold, no confetti
+  countUp($("overH"), GS.best);
+  var star='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  var by=GS.best-runPrevBest, toBeat=(save.best||0)-GS.best;
+  $("overBest").innerHTML = isNew ? '<span class="nbadge">'+star+(runPrevBest>0 ? t("over.newBestBy",{n:by}) : t("over.newBest"))+'</span>'
+    : '<span class="overline">'+(toBeat>0 ? t("over.toBeat",{b:save.best||0, n:toBeat}) : t("over.best",{n:save.best||0}))+'</span>';
+  var g=nextGoal();                                  // the skin you're closest to
+  $("overGoal").style.display = g ? "" : "none";
+  if(g){
+    $("ogWhat").textContent="· "+g.label; $("ogNum").textContent=g.have+" / "+g.req;
+    var bar=$("ogBar"); bar.style.transition="none"; bar.style.width="0";
+    void bar.offsetWidth; bar.style.transition=""; bar.style.width=Math.round(100*g.have/g.req)+"%";
+  }
   var names=GS.runUnlocks.map(function(id){ return t(("skin."+id) as Key); });
   $("overUnlock").textContent = names.length
     ? t("over.newSkins",{n:names.length, names:new Intl.ListFormat(locale()).format(names)}) : "";
   show("sOver"); if(isNew) sfx("best");
+}
+// the result rolls up from 0
+function countUp(el: HTMLElement, to: number){
+  var t0=performance.now(), dur=Math.min(900, 300+to*4);
+  var tick=function(now: number){
+    var u=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-u,3);
+    el.textContent=String(Math.round(to*e));
+    if(u<1 && GS.state!=="play") requestAnimationFrame(tick);
+  };
+  el.textContent="0"; requestAnimationFrame(tick);
 }
 export function pauseRun(){
   if(GS.state!=="play" || GS.tut>=0) return;        // the tutorial has its own close button
