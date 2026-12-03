@@ -83,6 +83,10 @@ export const en = {
   "skins.goal.rockets": "Ride rockets",
   "skins.goal.steps": "Total steps",
   "skins.unknown": "???",
+  "skins.special": "Special skin · one ad",
+  "skins.watch": "Watch",
+  "skins.watchTime": "~30 seconds",
+  "skins.adNone": "Not available right now",
   "skin.classic": "Classic",
   "skin.shades": "Shades",
   "skin.grape": "Grape",
@@ -92,6 +96,7 @@ export const en = {
   "skin.galaxy": "Galaxy",
   "skin.rainbow": "Rainbow",
   "skin.diamond": "Diamond",
+  "skin.cow": "Cow",
 
   // death, revive, results
   "death.fell": "Fell",

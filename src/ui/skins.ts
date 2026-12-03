@@ -1,6 +1,7 @@
 import { GS } from "../core/state";
 import { sfx } from "../audio/audio";
-import { SKINS, curSkin, paintCube, rrc, unlocked } from "../render/skins";
+import { SKINS, curSkin, paintCube, rrc, skinById, unlocked } from "../render/skins";
+import { rewardPreload, rewardReady, watchRewarded, whenRewardReady } from "../platform/ads";
 import type { Skin } from "../render/skins";
 import { IS_DEV } from "../platform/dev";
 import { save, writeSave } from "../storage/save";
@@ -46,8 +47,10 @@ export function openSkins(){
   markSkinsSeen(); writeSave();                  // the menu's "new" dot is answered
   var grid=$("skinGrid"), n=0, cur=curSkin();
   grid.innerHTML="";
+  drawOffer();
   SKINS.forEach(function(s){
     var open=unlocked(s); if(open) n++;
+    if(s.special) return;                        // the Cow has its own card above the grid
     var b=document.createElement("button");
     b.className="skincard"+(s===cur?" sel":"")+(open?"":" locked");
     var cv=document.createElement("canvas"), dpr=Math.min(2,window.devicePixelRatio||1);
@@ -89,6 +92,45 @@ export function nextGoal(){
   }
   if(!best) return null;
   return { label: best.goal ? t(("skins.goal."+best.goal) as Key) : t("skins.reach",{n:best.req}), have: Math.min(bh,best.req), req: best.req };
+}
+// ---- the Cow: a special offer card, unlocked by one rewarded ad -------------------------------
+function drawOffer(){
+  var cow=skinById("cow"), box=$("cowOffer"), owned=!!(save.unl && save.unl.cow), wear=unlocked(cow), sel=curSkin()===cow;
+  box.className="offer"+(sel ? " sel" : "")+(wear ? " owned" : "");
+  box.innerHTML="";
+  var cv=document.createElement("canvas"), dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=76*dpr; cv.height=76*dpr; cv.className="ocube";
+  var c=cv.getContext("2d")!; c.scale(dpr,dpr); paintCube(c,"cow",38,64,44,44,0.6,0);
+  box.appendChild(cv);
+  ["s1","s2","s3"].forEach(function(k){ var i=document.createElement("i"); i.className="spark "+k; i.textContent="✦"; i.setAttribute("aria-hidden","true"); box.appendChild(i); });
+  var txt=document.createElement("div"); txt.className="otext";
+  var nm=document.createElement("div"); nm.className="oname"; nm.textContent=skinName("cow"); txt.appendChild(nm);
+  var sub=document.createElement("div"); sub.className="osub";
+  sub.textContent = sel ? t("skins.selected") : owned || wear ? t("skins.wear") : t("skins.special");
+  txt.appendChild(sub); box.appendChild(txt);
+  if(!owned){                                    // still to unlock: the Watch button
+    var side=document.createElement("div"); side.className="oside";
+    var btn=document.createElement("button"); btn.className="btn owatch";
+    var ready=rewardReady();
+    btn.disabled=!ready;
+    btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+    btn.appendChild(document.createTextNode(t("skins.watch")));
+    btn.addEventListener("click",function(e){
+      e.preventDefault(); e.stopPropagation(); sfx("click");
+      watchRewarded(function(ok){
+        if(!ok){ drawOffer(); return; }          // closed early, or it failed: nothing unlocked
+        save.unl=save.unl||{}; save.unl.cow=1; save.skin="cow"; writeSave();
+        toast(t("toast.skin",{name:skinName("cow")})); sfx("unlock");
+        openSkins();
+      });
+    });
+    var note=document.createElement("small"); note.textContent = ready ? t("skins.watchTime") : t("skins.adNone");
+    side.appendChild(btn); side.appendChild(note); box.appendChild(side);
+  }
+  box.onclick = wear ? function(){ save.skin="cow"; writeSave(); sfx("click"); openSkins(); } : null;
+  box.setAttribute("role", wear ? "button" : "group");
+  rewardPreload();
+  whenRewardReady(function(){ if($("sSkins").classList.contains("on")) drawOffer(); });
 }
 // progress as the skins screen shows it: a height goal counts your best ever, since any run can reach it
 function shown(s: Skin){ return s.goal ? progress(s) : Math.max(save.best||0, GS.best||0); }

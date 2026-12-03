@@ -100,7 +100,7 @@ export function draw(){
       ctx.fillStyle = blink ? "rgba(255,210,190,.95)"
                    : (q.hits!>=1 ? "rgba(214,124,94,.95)" : "rgba(201,166,122,.85)");
     }else{
-      ctx.fillStyle = fork ? (q.v?"rgba(255,177,75,.95)":"rgba(255,177,75,.6)")
+      ctx.fillStyle = fork ? (q.v?"rgba(255,209,102,.95)":"rgba(255,209,102,.6)")
                            : (q.v?"rgba(90,209,168,.9)":"rgba(120,136,170,.55)");
     }
     var plain = !elev && !q.spr && !q.rat && !q.dn && !q.spk && !q.frag;
@@ -119,7 +119,7 @@ export function draw(){
       }
       ctx.stroke();
     }
-    if(q.frag && fork){ ctx.strokeStyle="rgba(255,177,75,.9)"; ctx.lineWidth=1.5;
+    if(q.frag && fork){ ctx.strokeStyle="rgba(255,209,102,.9)"; ctx.lineWidth=1.5;
       rr(X-P.platW/2,Y,P.platW,P.platH,4); ctx.stroke(); }
     if(q.spk){                        // spikes: ease up/down, red-tipped when deadly
       var up2 = GS.gt<q.spUntil! ? 1 : 0;
@@ -270,7 +270,7 @@ export function draw(){
     if(ghostFrom!==hint.from){ ghostFrom=hint.from; ghostT0=GS.gt; }
     var gs=Math.min(P.platW*0.5,26), gp=ghostAt(hint,GS.gt-ghostT0);
     if(gp.puff>=0 && gp.puff<0.32){                // the tap: same ring as a real air jump
-      ctx.strokeStyle="rgba(255,190,90,"+(0.8*(1-gp.puff/0.32))+")"; ctx.lineWidth=2.5;
+      ctx.strokeStyle="rgba(255,209,102,"+(0.8*(1-gp.puff/0.32))+")"; ctx.lineWidth=2.5;
       ctx.beginPath(); ctx.ellipse(sx(gp.px!),sy(gp.py!)-6,P.stepX*2.6*gp.puff,P.stepX*1.17*gp.puff,0,0,6.3); ctx.stroke();
     }
     ctx.globalAlpha=0.7*Math.max(0,Math.min(1,gp.alpha));
@@ -287,7 +287,9 @@ export function draw(){
   var shake = GS.reject>0 ? Math.sin(GS.reject*90)*5 : 0;
   var X=sx(GS.pl.x)+shake, Y=sy(GS.pl.y)+(GS.pl.ground ? dipY(GS.pl.p) : 0);   // rides the tile's dip
   if(Math.round(GS.pl.y/P.stepY)<=GS.shieldTo){   // shield: a soft bubble around the cube
-    ctx.strokeStyle="rgba(130,190,255,"+(0.45+0.2*Math.sin(GS.now*5))+")"; ctx.lineWidth=2.5;
+    var milk=sk.id==="cow";                        // the Cow's shield is a milky glow
+    if(milk){ ctx.fillStyle="rgba(255,255,250,"+(0.1+0.04*Math.sin(GS.now*5))+")"; ctx.beginPath(); ctx.arc(X,Y-s*0.5,s*1.05,0,6.3); ctx.fill(); }
+    ctx.strokeStyle=(milk ? "rgba(255,255,245," : "rgba(130,190,255,")+(0.45+0.2*Math.sin(GS.now*5))+")"; ctx.lineWidth=2.5;
     ctx.beginPath(); ctx.arc(X,Y-s*0.5,s*1.05,0,6.3); ctx.stroke();
   }
 
@@ -306,6 +308,7 @@ export function draw(){
     ctx.globalAlpha=1;
   }
 
+  if(GS.rocket && sk.id==="cow") drawUfo(X, Y-h-30+Math.sin(GS.now*6)*2, Y, true);   // abducted, not launched
   drawUnder(sx,sy,w,h);                          // record line, pixel dust, streak afterimages
   if(!cubeHidden()){
   ctx.fillStyle="rgba(0,0,0,.3)";
@@ -338,7 +341,7 @@ export function draw(){
   else{
     var dz=danger(row);
     hp.textContent=Math.round(dz*100)+"%";
-    hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffb14b" : "";
+    hp.style.color = dz>0.66 ? "#ff6b6b" : dz>0.33 ? "#ffa24b" : "";   // warning orange: gold means reward
   }
 }
 // LIGHTS OUT: darkness everywhere except a soft glow around the cube. hazards and enemies
@@ -438,14 +441,32 @@ function drawBeasts(sx: (x: number) => number, sy: (y: number) => number, fs: nu
     }
   }
 }
+// the Cow's UFO: a saucer with a dome and blinking lights; with beam, a tractor beam down to Y
+function drawUfo(X: number, cy: number, beamTo: number, beam: boolean){
+  if(beam){
+    var g=ctx.createLinearGradient(0,cy,0,beamTo);
+    g.addColorStop(0,"rgba(140,255,170,.45)"); g.addColorStop(1,"rgba(140,255,170,.06)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(X-8,cy+4); ctx.lineTo(X+8,cy+4); ctx.lineTo(X+26,beamTo+4); ctx.lineTo(X-26,beamTo+4); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle="rgba(170,235,255,.9)"; ctx.beginPath(); ctx.ellipse(X,cy-3,7,6,0,Math.PI,0); ctx.fill();   // dome
+  ctx.fillStyle="#9aa6bd"; ctx.beginPath(); ctx.ellipse(X,cy,16,5,0,0,6.3); ctx.fill();                       // saucer
+  ctx.fillStyle="#6c7891"; ctx.beginPath(); ctx.ellipse(X,cy+1.5,12,2.5,0,0,Math.PI); ctx.fill();
+  for(var i=0;i<4;i++){                                                                                      // running lights
+    var on=Math.floor(GS.now*8+i)%4===0;
+    ctx.fillStyle=on ? "#b6ffcb" : "rgba(140,255,170,.45)";
+    ctx.beginPath(); ctx.arc(X-10.5+i*7,cy+0.5,1.4,0,6.3); ctx.fill();
+  }
+}
 // a pickup floating above its tile, bobbing, with a soft glow: rocket (orange) or shield (blue)
 function drawPickup(q: Plat, X: number, Y: number){
   var bob=Math.sin(GS.now*3+q.gx)*3, cy=Y-20+bob, r=11;
-  var col=q.rkt ? "255,150,60" : "120,180,255";
+  var cowUfo=q.rkt && curSkin().id==="cow";
+  var col=cowUfo ? "140,255,170" : q.rkt ? "255,150,60" : "120,180,255";
   ctx.fillStyle="rgba("+col+","+(0.18+0.08*Math.sin(GS.now*5))+")";
   ctx.beginPath(); ctx.arc(X,cy,r+5,0,6.3); ctx.fill();
   ctx.fillStyle="rgba(0,0,0,.25)";                // shadow on the tile
   ctx.beginPath(); ctx.ellipse(X,Y+1,8-bob*0.5,2,0,0,6.3); ctx.fill();
+  if(cowUfo){ drawUfo(X, cy, 0, false); return; }
   if(q.rkt){
     var h=r*1.7, w=r*0.55;
     if(Math.sin(GS.now*30)>-0.3){                 // flickering flame

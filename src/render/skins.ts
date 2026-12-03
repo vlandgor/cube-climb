@@ -16,6 +16,7 @@ export interface Skin {
   paint?: string;       // how plain tiles you've stood on look (render/paint.ts)
   voice?: string;       // movement sounds and a music voice (audio/audio.ts)
   squish?: number;      // how much the cube squashes on landing and stretches in the air (0.28 normal)
+  special?: string;     // "ad": not in the grid; unlocked by watching a rewarded ad (the offer card)
 }
 export const SKINS: Skin[]=[
   {id:"classic", req:0,    burst:"dust"},
@@ -26,12 +27,14 @@ export const SKINS: Skin[]=[
   {id:"gold",    req:3000, goal:"steps", paint:"gold", voice:"coin", burst:"coins"},
   {id:"galaxy",  req:3,    goal:"rockets", trail:"stars", paint:"constellation", voice:"chime", burst:"stars"},
   {id:"rainbow", req:600,  trail:"rainbow", paint:"rainbow", voice:"bell", burst:"confetti"},
-  {id:"diamond", req:1000, paint:"crystal", voice:"glass", burst:"shards"}
+  {id:"diamond", req:1000, paint:"crystal", voice:"glass", burst:"shards"},
+  // the special offer: a grass trail, a cowbell, rare moos and a UFO instead of the rocket
+  {id:"cow",     req:0,    special:"ad", paint:"grass", voice:"cow", burst:"grass"}
 ];
-function skinById(id: string){ for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===id) return SKINS[i]; return SKINS[0]; }
+export function skinById(id: string){ for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===id) return SKINS[i]; return SKINS[0]; }
 // the dev channel (Cube Climb Dev) opens every skin for testing. it doesn't touch the save,
 // so height unlocks and their toasts still fire as they would for a player
-export function unlocked(s: Skin){ return IS_DEV || s.req===0 || !!(save.unl && save.unl[s.id]); }
+export function unlocked(s: Skin){ return IS_DEV || (s.req===0 && !s.special) || !!(save.unl && save.unl[s.id]); }
 export function curSkin(){ var s=skinById(save.skin||"classic"); return unlocked(s)?s:SKINS[0]; }
 
 export function rrc(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r);
@@ -75,6 +78,33 @@ export function paintCube(c: CanvasRenderingContext2D, id: string, X: number, Y:
       c.fillRect(x+5*s+lk*2*s,y+h*0.4,w-10*s,2.2*s);
       c.fillStyle="#56688c"; c.fillRect(x+4*s,y+h*0.72,w-8*s,1.6*s);
       break;
+    case "cow": {
+      // ears flap, horns, a white body with black spots, a chewing pink nose and a cowbell
+      var flap=Math.sin(t*9)*0.6*s;
+      c.fillStyle="#e6c9cf";
+      rrc(c,x-5*s,y+h*0.22-flap,7*s,4.5*s,2.2*s); c.fill(); rrc(c,x+w-2*s,y+h*0.22-flap,7*s,4.5*s,2.2*s); c.fill();
+      c.fillStyle="#e9d7a8";
+      rrc(c,x+4*s,y-4*s,3.6*s,5.5*s,1.8*s); c.fill(); rrc(c,x+w-7.6*s,y-4*s,3.6*s,5.5*s,1.8*s); c.fill();
+      c.fillStyle="#f4f1ea"; rrc(c,x,y,w,h,r); c.fill();
+      c.save(); rrc(c,x,y,w,h,r); c.clip(); c.fillStyle="#1d1d22";
+      c.beginPath(); c.ellipse(x+w*0.2,y+h*0.17,w*0.2,h*0.15,0.3,0,6.3); c.fill();
+      c.beginPath(); c.ellipse(x+w*0.95,y+h*0.55,w*0.17,h*0.2,-0.2,0,6.3); c.fill();
+      c.beginPath(); c.ellipse(x+w*0.64,y+h*0.04,w*0.1,h*0.08,0,0,6.3); c.fill();
+      c.restore();
+      if(((t*0.8)%3.7)<0.12){                    // a slow blink now and then
+        c.fillStyle="#16161a"; c.fillRect(X-w*0.27,y+h*0.41,w*0.14,1.4*s); c.fillRect(X+w*0.13,y+h*0.41,w*0.14,1.4*s);
+      }else{
+        eyes("#16161a","");
+        c.fillStyle="#fff"; c.beginPath(); c.arc(X-w*0.21+lk*0.8*s,y+h*0.39,1*s,0,6.3); c.arc(X+w*0.19+lk*0.8*s,y+h*0.39,1*s,0,6.3); c.fill();
+      }
+      var chew=Math.sin(t*7)*0.8*s;              // always chewing
+      c.fillStyle="#f2a7b4"; rrc(c,x+3.5*s+chew,y+h*0.63,w-7*s,h*0.29,4*s); c.fill();
+      c.fillStyle="#b55a6b"; c.beginPath(); c.arc(X-w*0.14+chew,y+h*0.78,1.3*s,0,6.3); c.arc(X+w*0.14+chew,y+h*0.78,1.3*s,0,6.3); c.fill();
+      var sw=Math.sin(t*6)*1.4*s;                // the bell swings
+      c.fillStyle="#ffd166"; rrc(c,X-2.6*s+sw,Y-1.2*s,5.2*s,4.6*s,1.6*s); c.fill();
+      c.fillStyle="#b8902e"; c.fillRect(X-0.6*s+sw,Y+2.2*s,1.2*s,1*s);
+      break;
+    }
     case "gold":
       var g=c.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,"#ffe58f"); g.addColorStop(0.55,"#e8b53c"); g.addColorStop(1,"#a8771c");
       c.fillStyle=g; rrc(c,x,y,w,h,r); c.fill();

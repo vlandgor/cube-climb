@@ -173,7 +173,7 @@ export function updateFeel(raw: number){
     }
     if(FX.prevBest>0 && FX.crossT<0 && GS.best>FX.prevBest){
       FX.crossT=GS.now; sfx("bestCross");
-      GS.puffs.push({x:GS.pl.x,y:GS.pl.y,r:0,life:0.32,col:"255,210,90"});
+      GS.puffs.push({x:GS.pl.x,y:GS.pl.y,r:0,life:0.32,col:"255,223,143"});
     }
     FX.lastBest=GS.best;
   }
@@ -204,11 +204,11 @@ export function drawUnder(sx: Proj, sy: Proj, w: number, h: number){
     var a = since<0 ? 0.4 : since<0.25 ? 1 : Math.max(0,1-(since-0.25)/0.7);
     if(a>0){
       var Y=sy(FX.prevBest*P.stepY)-s*0.5, half=GS.W*0.5/zoom();
-      ctx.strokeStyle="rgba(255,210,90,"+a+")"; ctx.lineWidth = since>=0 && since<0.25 ? 3 : 1.5;
+      ctx.strokeStyle="rgba(255,223,143,"+a+")"; ctx.lineWidth = since>=0 && since<0.25 ? 3 : 1.5;
       ctx.setLineDash([4,6]);
       ctx.beginPath(); ctx.moveTo(sx(GS.camX-half-20),Y); ctx.lineTo(sx(GS.camX+half+20),Y); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle="rgba(255,210,90,"+a+")"; ctx.font="bold 12px system-ui,sans-serif"; ctx.textAlign="left";
+      ctx.fillStyle="rgba(255,223,143,"+a+")"; ctx.font="bold 12px system-ui,sans-serif"; ctx.textAlign="left";
       ctx.fillText("★ "+FX.prevBest, sx(GS.camX-half+10), Y-5);
     }
   }
@@ -247,7 +247,7 @@ export function drawOver(sx: Proj, sy: Proj){
     ctx.scale(sc,sc);
     ctx.font="800 16px system-ui,sans-serif"; ctx.textAlign="left";
     ctx.fillStyle="rgba(20,14,4,"+(0.5*a)+")"; ctx.fillText(p.text,1,1.5);
-    ctx.fillStyle="rgba(255,214,96,"+a+")"; ctx.fillText(p.text,0,0);
+    ctx.fillStyle="rgba(255,223,143,"+a+")"; ctx.fillText(p.text,0,0);
     ctx.restore();
   }
   if(!FX.shards.length) return;
@@ -257,7 +257,8 @@ export function drawOver(sx: Proj, sy: Proj){
     ctx.save();
     ctx.globalAlpha=Math.max(0,Math.min(1,(1.4-sh.age)/0.5));
     ctx.translate(sx(sh.x),sy(sh.y)); ctx.rotate(sh.rot);
-    ctx.fillStyle=typeof col==="string" ? col : "hsl("+((sh.x*3+GS.now*90)%360)+",85%,62%)";
+    ctx.fillStyle = curSkin().id==="cow" ? (i%3===1 ? "#1d1d22" : "#f4f1ea")       // the Cow pops into spots
+      : typeof col==="string" ? col : "hsl("+((sh.x*3+GS.now*90)%360)+",85%,62%)";
     ctx.fillRect(-sh.w/2,-sh.w/2,sh.w,sh.w);
     ctx.restore();
   }

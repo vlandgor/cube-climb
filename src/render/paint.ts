@@ -32,6 +32,24 @@ const STAR="225,232,255";      // Galaxy
 export function paintTile(style: string, q: Plat, X: number, Y: number){
   var w=P.platW, h=P.platH, x=X-w/2, f=fresh(q), k=hash(q), t=GS.gt;
   switch(style){
+    case "grass": {            // COW: a green tile whose grass grows in, swaying; some get a flower
+      var gr=1-f;
+      ctx.fillStyle="#35603a"; box(x,Y,w,h,4); ctx.fill();
+      ctx.fillStyle="rgba(118,196,88,.95)"; box(x,Y,w,Math.max(2.5,h*0.45),3); ctx.fill();
+      ctx.strokeStyle="rgba(150,220,105,.95)"; ctx.lineWidth=1.4; ctx.lineCap="round"; ctx.beginPath();
+      for(var gi=0;gi<7;gi++){
+        var gx2=x+4+gi*(w-8)/6, gh=(3+((k*7+gi*3)%4))*gr, swy=Math.sin(t*2+gi+k*6)*1.2;
+        ctx.moveTo(gx2,Y+1); ctx.lineTo(gx2+swy,Y+1-gh);
+      }
+      ctx.stroke();
+      if(k>0.62 && gr>0.9){
+        var fx=x+w*(0.2+0.6*((k*13)%1)), fy=Y-3.5;
+        ctx.fillStyle = k>0.82 ? "#ffb3cf" : "#fff6c2";
+        ctx.beginPath(); ctx.arc(fx-1.8,fy,1.6,0,6.3); ctx.arc(fx+1.8,fy,1.6,0,6.3); ctx.arc(fx,fy-1.8,1.6,0,6.3); ctx.arc(fx,fy+1.8,1.6,0,6.3); ctx.fill();
+        ctx.fillStyle="#ffd166"; ctx.beginPath(); ctx.arc(fx,fy,1.2,0,6.3); ctx.fill();
+      }
+      break;
+    }
     case "rainbow": {
       var hue=rainbowHue(q.gy);
       ctx.fillStyle="hsla("+hue+",80%,"+(58+30*f)+"%,.93)"; box(x,Y,w,h,4); ctx.fill();

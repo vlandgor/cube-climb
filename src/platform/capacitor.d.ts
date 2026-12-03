@@ -15,6 +15,8 @@ interface AdMobBridge {
   showPrivacyOptionsForm(): Promise<void>;
   prepareInterstitial(opts: { adId: string; isTesting: boolean }): Promise<unknown>;
   showInterstitial(): Promise<unknown>;
+  prepareRewardVideoAd(opts: { adId: string; isTesting: boolean }): Promise<unknown>;
+  showRewardVideoAd(): Promise<unknown>;
   addListener(event: string, fn: (...args: unknown[]) => void): unknown;
 }
 
