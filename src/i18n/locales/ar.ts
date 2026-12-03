@@ -54,7 +54,6 @@ const m: Messages = {
   "set.resetDone": "تم",
   "common.back": "رجوع",
   "pause.title": "متوقف مؤقتًا",
-  "pause.info": "الارتفاع <b>{h}</b> · الأفضل <b>{b}</b>",
   "pause.resume": "متابعة",
   "pause.restart": "إعادة البدء",
   "common.menu": "القائمة الرئيسية",

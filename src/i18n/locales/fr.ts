@@ -54,7 +54,6 @@ const m: Messages = {
   "set.resetDone": "C’est fait",
   "common.back": "Retour",
   "pause.title": "Pause",
-  "pause.info": "Hauteur <b>{h}</b> · record <b>{b}</b>",
   "pause.resume": "Reprendre",
   "pause.restart": "Recommencer",
   "common.menu": "Menu principal",

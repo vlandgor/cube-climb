@@ -106,7 +106,7 @@ function drawMenuBg(){
   c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
   if(!drift.length){
     for(var i=0;i<11;i++) drift.push({x:Math.random(), y:Math.random()*H, sp:10+Math.random()*14,
-      a:0.05+Math.random()*0.08, teal:Math.random()<0.25});
+      a:0.025+Math.random()*0.035, teal:Math.random()<0.2});   // faint: texture, not content
   }
   var dt=Math.min(0.05,GS.now-lastDrift); lastDrift=GS.now;
   for(i=0;i<drift.length;i++){

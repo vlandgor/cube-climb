@@ -68,7 +68,6 @@ export const en = {
 
   // pause
   "pause.title": "Paused",
-  "pause.info": "Height <b>{h}</b> · best <b>{b}</b>",
   "pause.resume": "Resume",
   "pause.restart": "Restart",
   "common.menu": "Main menu",

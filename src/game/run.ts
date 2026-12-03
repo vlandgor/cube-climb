@@ -115,7 +115,9 @@ export function endRun(){                            // the run is really over: 
 export function pauseRun(){
   if(GS.state!=="play" || GS.tut>=0) return;        // the tutorial has its own close button
   GS.state="paused";
-  $("pauseInfo").innerHTML=t("pause.info",{h:Math.max(0,Math.round(GS.pl.y/P.stepY)), b:allBest()});
+  $("pauseH").textContent=String(Math.max(0,Math.round(GS.pl.y/P.stepY)));
+  $("pauseB").textContent=String(allBest());
+  syncQuick();
   show("sPause");
 }
 export function resumeRun(){ if(GS.state!=="paused") return; GS.state="play"; show(null); }
@@ -125,6 +127,12 @@ export function openHow(back: string){ startTutorial(back); }
 // press on the version number reveals it for this session
 let tuneShown=false;
 export function revealTuning(){ tuneShown=true; $("rowTune").style.display=""; }
+/** the pause screen's quick toggles show the current switches */
+export function syncQuick(){
+  $("qSfx").classList.toggle("off",!sfxOn()); $("qMus").classList.toggle("off",!musOn()); $("qVib").classList.toggle("off",save.vib===0);
+  $("qSfx").setAttribute("aria-pressed",String(sfxOn())); $("qMus").setAttribute("aria-pressed",String(musOn()));
+  $("qVib").setAttribute("aria-pressed",String(save.vib!==0));
+}
 export function openSettings(){
   $<HTMLInputElement>("optTune").checked=!!save.tuning;
   $<HTMLInputElement>("optSfx").checked=sfxOn(); $<HTMLInputElement>("optMus").checked=musOn();

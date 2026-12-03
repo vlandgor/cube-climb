@@ -54,7 +54,6 @@ const m: Messages = {
   "set.resetDone": "완료",
   "common.back": "뒤로",
   "pause.title": "일시정지",
-  "pause.info": "높이 <b>{h}</b> · 최고 <b>{b}</b>",
   "pause.resume": "계속",
   "pause.restart": "다시 시작",
   "common.menu": "메인 메뉴",

@@ -54,7 +54,6 @@ const m: Messages = {
   "set.resetDone": "हो गया",
   "common.back": "वापस",
   "pause.title": "रुका हुआ",
-  "pause.info": "ऊँचाई <b>{h}</b> · सर्वश्रेष्ठ <b>{b}</b>",
   "pause.resume": "जारी रखें",
   "pause.restart": "फिर से शुरू करें",
   "common.menu": "मुख्य मेनू",

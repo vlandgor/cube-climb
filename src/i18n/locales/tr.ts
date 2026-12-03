@@ -54,7 +54,6 @@ const m: Messages = {
   "set.resetDone": "Tamam",
   "common.back": "Geri",
   "pause.title": "Duraklatıldı",
-  "pause.info": "Yükseklik <b>{h}</b> · rekor <b>{b}</b>",
   "pause.resume": "Devam et",
   "pause.restart": "Yeniden başla",
   "common.menu": "Ana menü",

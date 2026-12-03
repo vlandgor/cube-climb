@@ -54,7 +54,6 @@ const m: Messages = {
   "set.resetDone": "完了",
   "common.back": "戻る",
   "pause.title": "一時停止",
-  "pause.info": "高さ <b>{h}</b> · ベスト <b>{b}</b>",
   "pause.resume": "再開",
   "pause.restart": "やり直す",
   "common.menu": "メインメニュー",

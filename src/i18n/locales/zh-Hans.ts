@@ -54,7 +54,6 @@ const m: Messages = {
   "set.resetDone": "完成",
   "common.back": "返回",
   "pause.title": "已暂停",
-  "pause.info": "高度 <b>{h}</b> · 最佳 <b>{b}</b>",
   "pause.resume": "继续",
   "pause.restart": "重新开始",
   "common.menu": "主菜单",

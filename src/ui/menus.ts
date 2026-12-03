@@ -1,6 +1,6 @@
 import { GS } from "../core/state";
-import { AU, sfx } from "../audio/audio";
-import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, revealTuning, startRun } from "../game/run";
+import { AU, musOn, sfx, sfxOn } from "../audio/audio";
+import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, revealTuning, startRun, syncQuick } from "../game/run";
 import { adMob, onReviveTap } from "../platform/ads";
 import { resize } from "../render/canvas";
 import { save, writeSave } from "../storage/save";
@@ -27,6 +27,10 @@ export function initMenus(){
   $("optTune").addEventListener("change",function(this: HTMLInputElement){ save.tuning=this.checked?1:0; writeSave(); applyTuning(); });
   $("optSfx").addEventListener("change",function(this: HTMLInputElement){ save.sfx=this.checked?1:0; writeSave(); sfx("click"); });
   $("optMus").addEventListener("change",function(this: HTMLInputElement){ save.music=this.checked?1:0; writeSave(); });
+  // pause: quick toggles for the same switches
+  $("qSfx").addEventListener("click",function(e){ e.preventDefault(); save.sfx=sfxOn()?0:1; writeSave(); sfx("click"); haptic(); syncQuick(); });
+  $("qMus").addEventListener("click",function(e){ e.preventDefault(); save.music=musOn()?0:1; writeSave(); sfx("click"); haptic(); syncQuick(); });
+  $("qVib").addEventListener("click",function(e){ e.preventDefault(); save.vib=save.vib===0?1:0; writeSave(); sfx("click"); haptic(12); syncQuick(); });
   $("optVib").addEventListener("change",function(this: HTMLInputElement){ save.vib=this.checked?1:0; writeSave(); haptic(12); });
   var pressT: ReturnType<typeof setTimeout> | null=null;      // long press on the version: the tuning switch
   $("appVersion").addEventListener("pointerdown",function(){ pressT=setTimeout(function(){ revealTuning(); haptic(20); sfx("click"); }, 900); });
