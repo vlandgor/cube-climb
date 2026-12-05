@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "مُختار",
   "skins.wear": "انقر للارتداء",
   "skins.reach": "اوصل إلى {n}",
-  "skins.goal.frag": "اكسر البلاطات",
+  "skins.goal.frag": "شقّق البلاطات",
   "skins.goal.bats": "تفادَ الخفافيش",
   "skins.goal.rockets": "اركب الصاروخ",
   "skins.goal.steps": "مجموع الخطوات",

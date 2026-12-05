@@ -15,7 +15,6 @@ export function breakPlat(q: Plat){
   var i=GS.plats.indexOf(q); if(i>=0) GS.plats.splice(i,1);
   makeHole(q);                     // gone for good; nothing regrows here
   sfx("crumble");
-  if(GS.tut<0) addStat("frag");    // only your landings light a fuse, so every break is yours (practice doesn't count)
   for(i=0;i<2;i++){
     GS.debris.push({x:q.x+(i?1:-1)*P.platW*0.25, y:q.y, w:P.platW*0.5,
                  vx:(i?1:-1)*(30+Math.random()*40), vy:-20-Math.random()*40,
@@ -27,7 +26,9 @@ export function breakPlat(q: Plat){
 export function touchFragile(q: Plat){
   if(!q.frag) return;
   q.hits=(q.hits||0)+1;
-  if(q.hits===1){ sfx("crack"); chips(q,4); }
+  if(q.hits===1){ sfx("crack"); chips(q,4);
+    if(GS.tut<0) addStat("frag");  // Grape counts cracks: every fragile tile you land on (the tutorial doesn't count)
+  }
   if(q.hits>=2 && q.fuse===undefined){
     q.fuse=GS.gt+P.breakMs/1000;
     GS.fuses.push(q);

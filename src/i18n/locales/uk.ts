@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "Вибрано",
   "skins.wear": "Торкнися, щоб вдягнути",
   "skins.reach": "Досягни {n}",
-  "skins.goal.frag": "Розбий плитки",
+  "skins.goal.frag": "Надколи плитки",
   "skins.goal.bats": "Ухились від кажанів",
   "skins.goal.rockets": "Політай на ракеті",
   "skins.goal.steps": "Усього кроків",

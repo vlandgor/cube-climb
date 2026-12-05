@@ -78,7 +78,7 @@ export const en = {
   "skins.selected": "Selected",
   "skins.wear": "Tap to wear",
   "skins.reach": "Reach {n}",
-  "skins.goal.frag": "Break tiles",
+  "skins.goal.frag": "Crack tiles",
   "skins.goal.bats": "Dodge bats",
   "skins.goal.rockets": "Ride rockets",
   "skins.goal.steps": "Total steps",

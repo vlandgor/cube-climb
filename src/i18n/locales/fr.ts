@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "Équipée",
   "skins.wear": "Touche pour équiper",
   "skins.reach": "Atteins {n}",
-  "skins.goal.frag": "Casse des dalles",
+  "skins.goal.frag": "Fêle des dalles",
   "skins.goal.bats": "Évite les chauves-souris",
   "skins.goal.rockets": "Prends la fusée",
   "skins.goal.steps": "Pas au total",

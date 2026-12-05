@@ -3,8 +3,8 @@ import { IS_DEV } from "../platform/dev";
 
 // ---------------------------------------------------------------------------
 // SKINS — cosmetic only: a skin changes how the climb looks and sounds, never how it
-// plays. unlocked by a goal: a height in one run, or a lifetime count (cracked tiles
-// broken, bats dodged, rockets ridden, steps climbed over all runs). none use the walker's red or
+// plays. unlocked by a goal: a height in one run, or a lifetime count (fragile tiles
+// cracked, bats dodged, rockets ridden, steps climbed over all runs). none use the walker's red or
 // the faller's cream, so a cube is never misread at speed.
 // ---------------------------------------------------------------------------
 export interface Skin {
@@ -20,12 +20,14 @@ export interface Skin {
 }
 export const SKINS: Skin[]=[
   {id:"classic", req:0,    burst:"dust"},
-  {id:"shades",  req:25,   paint:"neon", voice:"lofi", burst:"ring"},
-  {id:"grape",   req:100,  goal:"frag", paint:"splat", voice:"bloop", squish:0.5, burst:"drops"},
-  {id:"ghost",   req:25,   goal:"bats", trail:"ghost", paint:"footprints", voice:"airy", burst:"wisps"},
-  {id:"robot",   req:150,  paint:"circuit", voice:"chip", burst:"bits"},
-  {id:"gold",    req:3000, goal:"steps", paint:"gold", voice:"coin", burst:"coins"},
-  {id:"galaxy",  req:3,    goal:"rockets", trail:"stars", paint:"constellation", voice:"chime", burst:"stars"},
+  // ordered by when a typical player gets them (docs: balance). rough pace for someone whose
+  // runs end around 100-150 at first and pass 300 with practice:
+  {id:"shades",  req:25,   paint:"neon", voice:"lofi", burst:"ring"},                                    // run 1, just before the hook
+  {id:"grape",   req:25,   goal:"frag", paint:"splat", voice:"bloop", squish:0.5, burst:"drops"},          // ~5 runs: ~5 cracks a run to 100
+  {id:"robot",   req:150,  paint:"circuit", voice:"chip", burst:"bits"},                                 // the first real skill goal
+  {id:"galaxy",  req:15,   goal:"rockets", trail:"stars", paint:"constellation", voice:"chime", burst:"stars"}, // the hook each run + wild ones past 150
+  {id:"ghost",   req:15,   goal:"bats", trail:"ghost", paint:"footprints", voice:"airy", burst:"wisps"},   // bats live in the dark: ~4 per pass of the 300 zone
+  {id:"gold",    req:3000, goal:"steps", paint:"gold", voice:"coin", burst:"coins"},                   // the long haul: ~20-30 runs
   {id:"rainbow", req:600,  trail:"rainbow", paint:"rainbow", voice:"bell", burst:"confetti"},
   {id:"diamond", req:1000, paint:"crystal", voice:"glass", burst:"shards"},
   // the special offer: a grass trail, a cowbell, rare moos and a UFO instead of the rocket

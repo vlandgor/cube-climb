@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "착용 중",
   "skins.wear": "탭하여 착용",
   "skins.reach": "{n}칸 도달",
-  "skins.goal.frag": "타일 부수기",
+  "skins.goal.frag": "타일 금 내기",
   "skins.goal.bats": "박쥐 피하기",
   "skins.goal.rockets": "로켓 타기",
   "skins.goal.steps": "총 걸음",
