@@ -53,7 +53,7 @@ export function initDev(){
 export function devAll(){ return IS_DEV && !!save.devAll; }
 // everything a player earns or gets taught. settings (sound, music, vibration, language,
 // tuning, the unlock switch) stay
-const PROGRESS = ["best", "unl", "skin", "stats", "seen", "seenHow", "djDone"] as const;
+const PROGRESS = ["best", "unl", "skin", "stats", "seen", "seenHow", "djDone", "runs", "rateN", "rateAt"] as const;
 /** Dev's Reset: back to a brand-new player (the first Play opens How to play again) */
 export function devResetAll(){
   for(var i=0;i<PROGRESS.length;i++) delete save[PROGRESS[i]];

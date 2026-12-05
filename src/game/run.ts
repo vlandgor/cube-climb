@@ -12,6 +12,7 @@ import { parkLift } from "../world/tiles";
 import { feelRevive, resetFeel } from "../render/feel";
 import { onMenuShown } from "../ui/menuFx";
 import { IS_DEV, devAll } from "../platform/dev";
+import { reviewForget, reviewMaybeAsk, reviewRunEnded } from "../platform/review";
 import { startTutorial, tutOff } from "./tutorial";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { bankSteps, nextGoal } from "../ui/skins";
@@ -53,6 +54,7 @@ export function goMenu(){
   closeRun(); tutOff(); reset(); GS.state="menu";
   $("menuBest").innerHTML = save.best ? '<span class="star" aria-hidden="true">★</span> '+t("menu.best",{n:save.best}) : t("menu.first");
   show("sMenu"); onMenuShown();
+  reviewMaybeAsk();                      // after a run that ended on a high point
 }
 export function startRun(){
   if(!save.seenHow){ startTutorial("play"); return; }   // first ever run: the practice run first
@@ -60,7 +62,7 @@ export function startRun(){
 }
 export function beginRun(){
   closeRun(); tutOff(); reset(); runPrevBest=save.best||0; GS.revivesLeft=P.reviveMax; GS.reviveGrace=0;
-  runOpen=true;
+  runOpen=true; reviewForget();
   GS.runUnlocks=[]; GS.trail=[];
   adsPreload();                          // have the revive ad ready before it's needed
   GS.state="play"; show(null);
@@ -135,6 +137,7 @@ export function endRun(){                            // the run is really over: 
   var names=GS.runUnlocks.map(function(id){ return t(("skin."+id) as Key); });
   $("overUnlock").textContent = names.length
     ? t("over.newSkins",{n:names.length, names:new Intl.ListFormat(locale()).format(names)}) : "";
+  reviewRunEnded(isNew);
   show("sOver"); if(isNew) sfx("best");
 }
 // the result rolls up from 0
@@ -157,7 +160,7 @@ export function pauseRun(){
 }
 export function resumeRun(){ if(GS.state!=="paused") return; GS.state="play"; show(null); }
 
-export function openHow(back: string){ closeRun(); startTutorial(back); }
+export function openHow(back: string){ closeRun(); reviewForget(); startTutorial(back); }
 // the tuning panel switch is a developer tool: Cube Climb Dev shows it; elsewhere a long
 // press on the version number reveals it for this session
 let tuneShown=false;
