@@ -6,6 +6,18 @@
 <title>Cube Climb</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0e14">
+<script>
+  // Cube Climb Dev loads this page from GitHub Pages, which lets the phone cache it for up to
+  // 10 minutes. a cached page can point at game files a newer deploy already replaced: the
+  // script 404s, the screen stays black and the update check never runs. so if the game
+  // hasn't started within 8 s, reload once with a URL the cache has never seen.
+  // (Pages only: the Play build ships its files inside the app.)
+  if(/github\.io$/.test(location.hostname)) setTimeout(function(){
+    if(window.__ccBooted) return;
+    try{ if(sessionStorage.getItem("ccBootRetry")) return; sessionStorage.setItem("ccBootRetry","1"); }catch(e){ return; }
+    location.replace(location.pathname + "?r=" + Date.now());
+  }, 8000);
+</script>
 </head>
 <body>
 <div id="wrap">

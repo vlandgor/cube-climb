@@ -1,4 +1,7 @@
 import "./ui/styles/global.css";
+// the game's script ran: index.html's blank-screen retry can stand down
+(window as unknown as { __ccBooted: boolean }).__ccBooted = true;
+try{ sessionStorage.removeItem("ccBootRetry"); }catch(e){}
 import { GS } from "./core/state";
 import { initAudio } from "./audio/audio";
 import { P } from "./config/params";
