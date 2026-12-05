@@ -11,7 +11,7 @@ import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
 import { feelRevive, resetFeel } from "../render/feel";
 import { onMenuShown } from "../ui/menuFx";
-import { IS_DEV } from "../platform/dev";
+import { IS_DEV, devAll } from "../platform/dev";
 import { startTutorial, tutOff } from "./tutorial";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { bankSteps, nextGoal } from "../ui/skins";
@@ -162,6 +162,13 @@ export function openHow(back: string){ closeRun(); startTutorial(back); }
 // press on the version number reveals it for this session
 let tuneShown=false;
 export function revealTuning(){ tuneShown=true; $("rowTune").style.display=""; }
+/** the Reset row: the best height for players; in Dev it wipes all progress */
+export function syncResetRow(){
+  if(IS_DEV){
+    $("setBestLbl").textContent="All progress";
+    $("setBest").textContent="best, skins, stats, tutorial";
+  }else $("setBest").textContent = save.best ? t("set.bestSteps",{n:save.best})+" · "+t("set.undo") : t("set.bestNone");
+}
 /** the pause screen's quick toggles show the current switches */
 export function syncQuick(){
   $("qSfx").classList.toggle("off",!sfxOn()); $("qMus").classList.toggle("off",!musOn()); $("qVib").classList.toggle("off",save.vib===0);
@@ -171,7 +178,9 @@ export function syncQuick(){
 export function openSettings(){
   $<HTMLInputElement>("optTune").checked=!!save.tuning;
   $<HTMLInputElement>("optSfx").checked=sfxOn(); $<HTMLInputElement>("optMus").checked=musOn();
-  $("setBest").textContent = save.best ? t("set.bestSteps",{n:save.best})+" · "+t("set.undo") : t("set.bestNone");
+  syncResetRow();
+  $("rowDevAll").style.display = IS_DEV ? "" : "none";
+  $<HTMLInputElement>("optDevAll").checked = devAll();
   $<HTMLInputElement>("optVib").checked = save.vib!==0;
   $("rowTune").style.display = (IS_DEV || tuneShown || save.tuning) ? "" : "none";
   $("appVersion").textContent = "Cube Climb v"+__APP_VERSION__;

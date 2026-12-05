@@ -1,4 +1,5 @@
 import { GS } from "../core/state";
+import { save, writeSave } from "../storage/save";
 
 // ---------------------------------------------------------------------------
 // DEV CHANNEL — the build on GitHub Pages that the "Cube Climb Dev" app loads. The
@@ -44,4 +45,18 @@ export function initDev(){
   var App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if(App && App.addListener) App.addListener("resume", checkForUpdate);
   checkForUpdate();                          // a cold start can come from the cache too
+}
+
+// ---- dev-only progress tools (Settings) -----------------------------------------------
+/** the "Unlock everything" switch: every skin open while it's on. it never touches the
+ *  progress itself, so turning it off shows exactly what this save has earned */
+export function devAll(){ return IS_DEV && !!save.devAll; }
+// everything a player earns or gets taught. settings (sound, music, vibration, language,
+// tuning, the unlock switch) stay
+const PROGRESS = ["best", "unl", "skin", "stats", "seen", "seenHow", "djDone"] as const;
+/** Dev's Reset: back to a brand-new player (the first Play opens How to play again) */
+export function devResetAll(){
+  for(var i=0;i<PROGRESS.length;i++) delete save[PROGRESS[i]];
+  writeSave();
+  GS.best=0;
 }

@@ -224,7 +224,10 @@
       <!-- developer tool: shown in Cube Climb Dev, or after a long press on the version number -->
       <div class="setrow" id="rowTune" style="display:none"><div><span data-i18n="set.tuning">Tuning panel</span><small data-i18n="set.tuningSub">shows the ⚙ button during play</small></div>
         <input type="checkbox" id="optTune"></div>
-      <div class="dangerrow"><div><span data-i18n="set.best">Best height</span><small id="setBest"></small></div>
+      <!-- Cube Climb Dev only (English on purpose: never shipped to players) -->
+      <div class="setrow" id="rowDevAll" style="display:none"><div><span>Unlock everything</span><small>dev · off = your real progress</small></div>
+        <input type="checkbox" id="optDevAll"></div>
+      <div class="dangerrow"><div><span id="setBestLbl" data-i18n="set.best">Best height</span><small id="setBest"></small></div>
         <button class="mini danger" id="bResetBest">Reset</button></div>
       </div>
       <div class="stack bottom">

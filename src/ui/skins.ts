@@ -3,7 +3,7 @@ import { sfx } from "../audio/audio";
 import { SKINS, curSkin, paintCube, rrc, skinById, unlocked } from "../render/skins";
 import { rewardPreload, rewardReady, watchRewarded, whenRewardReady } from "../platform/ads";
 import type { Skin } from "../render/skins";
-import { IS_DEV } from "../platform/dev";
+import { devAll } from "../platform/dev";
 import { save, writeSave } from "../storage/save";
 import { $, show } from "./dom";
 import { t } from "../i18n";
@@ -66,7 +66,7 @@ export function openSkins(){
     // that this save hasn't reached yet, so the progress can be tested)
     var earned = s.req===0 || !!(save.unl && save.unl[s.id]);
     sub.textContent = s===cur ? t("skins.selected") : earned ? t("skins.wear")
-      : goalText(s) + (open && IS_DEV ? " (dev)" : "");
+      : goalText(s) + (open && devAll() ? " (dev)" : "");
     b.appendChild(sub);
     if(!earned){                                 // how far along the goal is
       var bar=document.createElement("div"); bar.className="prog";
