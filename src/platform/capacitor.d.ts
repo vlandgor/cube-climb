@@ -25,10 +25,14 @@ interface AppBridge {
   exitApp(): Promise<void>;
 }
 
+interface InAppReviewBridge {
+  requestReview(): Promise<void>;
+}
+
 interface Window {
   Capacitor?: {
     isNativePlatform?: () => boolean;
-    Plugins?: { AdMob?: AdMobBridge; App?: AppBridge };
+    Plugins?: { AdMob?: AdMobBridge; App?: AppBridge; InAppReview?: InAppReviewBridge };
   };
   webkitAudioContext?: typeof AudioContext;
 }

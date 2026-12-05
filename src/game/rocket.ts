@@ -53,7 +53,7 @@ export function launchRocket(q: Plat){
   GS.pl.ground=false; GS.pl.p=null; GS.pl.vx=0; GS.pl.vy=0; GS.pl.boost=0; GS.pl.gapTo=null;
   GS.pl.sq=1.3;
   sfx("rocket"); hitStop(P.hitStop);
-  if(!hook) addStat("rockets");                  // the hook is every run's: it doesn't count for Galaxy
+  addStat("rockets");                            // every ride counts for Galaxy, the hook included
   syncPad();
 }
 

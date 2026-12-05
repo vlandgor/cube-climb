@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "Seçili",
   "skins.wear": "Giymek için dokun",
   "skins.reach": "{n} basamağa ulaş",
-  "skins.goal.frag": "Karo kır",
+  "skins.goal.frag": "Karo çatlat",
   "skins.goal.bats": "Yarasalardan kaç",
   "skins.goal.rockets": "Rokete bin",
   "skins.goal.steps": "Toplam adım",

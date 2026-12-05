@@ -1,6 +1,7 @@
 import { GS } from "../core/state";
 import { AU, musOn, sfx, sfxOn } from "../audio/audio";
-import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, revealTuning, startRun, syncQuick } from "../game/run";
+import { applyTuning, endRun, goMenu, openHow, openSettings, pauseRun, resumeRun, revealTuning, startRun, syncQuick, syncResetRow } from "../game/run";
+import { IS_DEV, devResetAll } from "../platform/dev";
 import { adMob, onReviveTap } from "../platform/ads";
 import { resize } from "../render/canvas";
 import { save, writeSave } from "../storage/save";
@@ -24,6 +25,7 @@ export function initMenus(){
   tap("bSkinsBack", goMenu);
   tap("bSet", openSettings);
   tap("bSetBack", goMenu);
+  $("optDevAll").addEventListener("change",function(this: HTMLInputElement){ save.devAll=this.checked?1:0; writeSave(); sfx("click"); });
   $("optTune").addEventListener("change",function(this: HTMLInputElement){ save.tuning=this.checked?1:0; writeSave(); applyTuning(); });
   $("optSfx").addEventListener("change",function(this: HTMLInputElement){ save.sfx=this.checked?1:0; writeSave(); sfx("click"); });
   $("optMus").addEventListener("change",function(this: HTMLInputElement){ save.music=this.checked?1:0; writeSave(); });
@@ -43,8 +45,10 @@ export function initMenus(){
   tap("bResetBest", function(){                 // two taps, so it can't happen by accident
     var b=$("bResetBest");
     if(!b.classList.contains("arm")){ b.classList.add("arm"); b.textContent=t("set.resetArm"); return; }
-    save.best=0; writeSave(); GS.best=0;
-    b.classList.remove("arm"); b.textContent=t("set.resetDone"); $("setBest").textContent=t("set.bestNone");
+    if(IS_DEV) devResetAll();                   // Dev: back to a brand-new player
+    else{ save.best=0; writeSave(); GS.best=0; }
+    b.classList.remove("arm"); b.textContent=t("set.resetDone");
+    if(IS_DEV) syncResetRow(); else $("setBest").textContent=t("set.bestNone");
   });
   tap("pauseBtn", function(){ if(GS.state==="play") pauseRun(); });
   tap("bResume", resumeRun);

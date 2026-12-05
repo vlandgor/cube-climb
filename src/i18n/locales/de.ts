@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "Ausgewählt",
   "skins.wear": "Tippen zum Anlegen",
   "skins.reach": "Erreiche {n}",
-  "skins.goal.frag": "Kacheln brechen",
+  "skins.goal.frag": "Kacheln anknacksen",
   "skins.goal.bats": "Fledermäusen ausweichen",
   "skins.goal.rockets": "Raketen fliegen",
   "skins.goal.steps": "Schritte gesamt",

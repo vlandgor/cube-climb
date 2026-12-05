@@ -5,13 +5,14 @@ import { rnd } from "../core/math";
 import { consumed, held } from "./movement";
 import { ADS, adMob, adsPreload } from "../platform/ads";
 import { resize } from "../render/canvas";
-import { allBest, save } from "../storage/save";
+import { allBest, save, writeSave } from "../storage/save";
 import { $, show } from "../ui/dom";
 import { syncPad } from "../ui/pad";
 import { parkLift } from "../world/tiles";
 import { feelRevive, resetFeel } from "../render/feel";
 import { onMenuShown } from "../ui/menuFx";
-import { IS_DEV } from "../platform/dev";
+import { IS_DEV, devAll } from "../platform/dev";
+import { reviewForget, reviewMaybeAsk, reviewRunEnded } from "../platform/review";
 import { startTutorial, tutOff } from "./tutorial";
 import { clearBeasts, resetBeasts } from "../entities/beasts";
 import { bankSteps, nextGoal } from "../ui/skins";
@@ -40,17 +41,28 @@ export function reset(){
   GS.camY=GS.pl.y; GS.camX=0;                     // a new world starts with the camera on the cube
   resetFeel(save.best||0);                        // the record line marks the best from before this run
 }
+// a run is open from beginRun until its steps are banked. leaving it any other way (Menu or
+// Restart from pause, the back button mid-death) still keeps its best height and its steps.
+let runOpen=false;
+function closeRun(){
+  if(!runOpen) return;
+  runOpen=false;
+  if(GS.best>(save.best||0)){ save.best=GS.best; writeSave(); }
+  bankSteps();
+}
 export function goMenu(){
-  tutOff(); reset(); GS.state="menu";
+  closeRun(); tutOff(); reset(); GS.state="menu";
   $("menuBest").innerHTML = save.best ? '<span class="star" aria-hidden="true">★</span> '+t("menu.best",{n:save.best}) : t("menu.first");
   show("sMenu"); onMenuShown();
+  reviewMaybeAsk();                      // after a run that ended on a high point
 }
 export function startRun(){
   if(!save.seenHow){ startTutorial("play"); return; }   // first ever run: the practice run first
   beginRun();
 }
 export function beginRun(){
-  tutOff(); reset(); runPrevBest=save.best||0; GS.revivesLeft=P.reviveMax; GS.reviveGrace=0;
+  closeRun(); tutOff(); reset(); runPrevBest=save.best||0; GS.revivesLeft=P.reviveMax; GS.reviveGrace=0;
+  runOpen=true; reviewForget();
   GS.runUnlocks=[]; GS.trail=[];
   adsPreload();                          // have the revive ad ready before it's needed
   GS.state="play"; show(null);
@@ -105,7 +117,7 @@ export function doRevive(){
 }
 export function endRun(){                            // the run is really over: results
   GS.offerOn=false;
-  bankSteps();
+  if(runOpen){ runOpen=false; bankSteps(); }
   var isNew = GS.best>runPrevBest && GS.best>0;
   $("overWhy").textContent=t(("death."+GS.deathWhy) as Key);
   $("overUnit").textContent=t("over.unit",{n:GS.best});
@@ -125,6 +137,7 @@ export function endRun(){                            // the run is really over: 
   var names=GS.runUnlocks.map(function(id){ return t(("skin."+id) as Key); });
   $("overUnlock").textContent = names.length
     ? t("over.newSkins",{n:names.length, names:new Intl.ListFormat(locale()).format(names)}) : "";
+  reviewRunEnded(isNew);
   show("sOver"); if(isNew) sfx("best");
 }
 // the result rolls up from 0
@@ -147,11 +160,18 @@ export function pauseRun(){
 }
 export function resumeRun(){ if(GS.state!=="paused") return; GS.state="play"; show(null); }
 
-export function openHow(back: string){ startTutorial(back); }
+export function openHow(back: string){ closeRun(); reviewForget(); startTutorial(back); }
 // the tuning panel switch is a developer tool: Cube Climb Dev shows it; elsewhere a long
 // press on the version number reveals it for this session
 let tuneShown=false;
 export function revealTuning(){ tuneShown=true; $("rowTune").style.display=""; }
+/** the Reset row: the best height for players; in Dev it wipes all progress */
+export function syncResetRow(){
+  if(IS_DEV){
+    $("setBestLbl").textContent="All progress";
+    $("setBest").textContent="best, skins, stats, tutorial";
+  }else $("setBest").textContent = save.best ? t("set.bestSteps",{n:save.best})+" · "+t("set.undo") : t("set.bestNone");
+}
 /** the pause screen's quick toggles show the current switches */
 export function syncQuick(){
   $("qSfx").classList.toggle("off",!sfxOn()); $("qMus").classList.toggle("off",!musOn()); $("qVib").classList.toggle("off",save.vib===0);
@@ -161,7 +181,9 @@ export function syncQuick(){
 export function openSettings(){
   $<HTMLInputElement>("optTune").checked=!!save.tuning;
   $<HTMLInputElement>("optSfx").checked=sfxOn(); $<HTMLInputElement>("optMus").checked=musOn();
-  $("setBest").textContent = save.best ? t("set.bestSteps",{n:save.best})+" · "+t("set.undo") : t("set.bestNone");
+  syncResetRow();
+  $("rowDevAll").style.display = IS_DEV ? "" : "none";
+  $<HTMLInputElement>("optDevAll").checked = devAll();
   $<HTMLInputElement>("optVib").checked = save.vib!==0;
   $("rowTune").style.display = (IS_DEV || tuneShown || save.tuning) ? "" : "none";
   $("appVersion").textContent = "Cube Climb v"+__APP_VERSION__;

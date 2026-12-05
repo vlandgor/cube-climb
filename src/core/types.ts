@@ -101,5 +101,9 @@ export interface Save {
   lang?: string;        // chosen language code; absent = follow the device
   stats?: Record<string, number>;   // lifetime counters for skin goals: frag, bats, rockets, steps
   vib?: number;          // 0 = vibration off (menu taps)
+  runs?: number;         // runs finished, ever (the review card waits for a few)
+  rateN?: number;        // times the Play review card was requested
+  rateAt?: number;       // when it was last requested (ms)
+  devAll?: number;       // Cube Climb Dev only: 1 = every skin open, 0 = this save's real progress
   seen?: Record<string, number>;    // unlocked skins already looked at in the skins screen (the menu's "new" dot)
 }
