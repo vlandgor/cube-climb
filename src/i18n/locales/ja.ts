@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "装着中",
   "skins.wear": "タップで装着",
   "skins.reach": "{n} 段に到達",
-  "skins.goal.frag": "タイルを割る",
+  "skins.goal.frag": "タイルにヒビを入れる",
   "skins.goal.bats": "コウモリをかわす",
   "skins.goal.rockets": "ロケットに乗る",
   "skins.goal.steps": "合計ステップ",

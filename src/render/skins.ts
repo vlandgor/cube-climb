@@ -1,10 +1,10 @@
 import { save } from "../storage/save";
-import { IS_DEV } from "../platform/dev";
+import { devAll } from "../platform/dev";
 
 // ---------------------------------------------------------------------------
 // SKINS — cosmetic only: a skin changes how the climb looks and sounds, never how it
-// plays. unlocked by a goal: a height in one run, or a lifetime count (cracked tiles
-// broken, bats dodged, rockets ridden, steps climbed over all runs). none use the walker's red or
+// plays. unlocked by a goal: a height in one run, or a lifetime count (fragile tiles
+// cracked, bats dodged, rockets ridden, steps climbed over all runs). none use the walker's red or
 // the faller's cream, so a cube is never misread at speed.
 // ---------------------------------------------------------------------------
 export interface Skin {
@@ -20,21 +20,23 @@ export interface Skin {
 }
 export const SKINS: Skin[]=[
   {id:"classic", req:0,    burst:"dust"},
-  {id:"shades",  req:25,   paint:"neon", voice:"lofi", burst:"ring"},
-  {id:"grape",   req:100,  goal:"frag", paint:"splat", voice:"bloop", squish:0.5, burst:"drops"},
-  {id:"ghost",   req:25,   goal:"bats", trail:"ghost", paint:"footprints", voice:"airy", burst:"wisps"},
-  {id:"robot",   req:150,  paint:"circuit", voice:"chip", burst:"bits"},
-  {id:"gold",    req:3000, goal:"steps", paint:"gold", voice:"coin", burst:"coins"},
-  {id:"galaxy",  req:3,    goal:"rockets", trail:"stars", paint:"constellation", voice:"chime", burst:"stars"},
+  // ordered by when a typical player gets them (docs: balance). rough pace for someone whose
+  // runs end around 100-150 at first and pass 300 with practice:
+  {id:"shades",  req:25,   paint:"neon", voice:"lofi", burst:"ring"},                                    // run 1, just before the hook
+  {id:"grape",   req:25,   goal:"frag", paint:"splat", voice:"bloop", squish:0.5, burst:"drops"},          // ~5 runs: ~5 cracks a run to 100
+  {id:"robot",   req:150,  paint:"circuit", voice:"chip", burst:"bits"},                                 // the first real skill goal
+  {id:"galaxy",  req:15,   goal:"rockets", trail:"stars", paint:"constellation", voice:"chime", burst:"stars"}, // the hook each run + wild ones past 150
+  {id:"ghost",   req:15,   goal:"bats", trail:"ghost", paint:"footprints", voice:"airy", burst:"wisps"},   // bats live in the dark: ~4 per pass of the 300 zone
+  {id:"gold",    req:3000, goal:"steps", paint:"gold", voice:"coin", burst:"coins"},                   // the long haul: ~20-30 runs
   {id:"rainbow", req:600,  trail:"rainbow", paint:"rainbow", voice:"bell", burst:"confetti"},
   {id:"diamond", req:1000, paint:"crystal", voice:"glass", burst:"shards"},
   // the special offer: a grass trail, a cowbell, rare moos and a UFO instead of the rocket
   {id:"cow",     req:0,    special:"ad", paint:"grass", voice:"cow", burst:"grass"}
 ];
 export function skinById(id: string){ for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===id) return SKINS[i]; return SKINS[0]; }
-// the dev channel (Cube Climb Dev) opens every skin for testing. it doesn't touch the save,
-// so height unlocks and their toasts still fire as they would for a player
-export function unlocked(s: Skin){ return IS_DEV || (s.req===0 && !s.special) || !!(save.unl && save.unl[s.id]); }
+// Cube Climb Dev's "Unlock everything" switch opens every skin for testing. it doesn't touch
+// the save, so unlocks and their toasts still fire as they would for a player
+export function unlocked(s: Skin){ return devAll() || (s.req===0 && !s.special) || !!(save.unl && save.unl[s.id]); }
 export function curSkin(){ var s=skinById(save.skin||"classic"); return unlocked(s)?s:SKINS[0]; }
 
 export function rrc(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r);

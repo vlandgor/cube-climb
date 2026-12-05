@@ -62,7 +62,7 @@ const m: Messages = {
   "skins.selected": "चुनी गई",
   "skins.wear": "पहनने के लिए टैप करें",
   "skins.reach": "{n} तक पहुँचें",
-  "skins.goal.frag": "टाइलें तोड़ो",
+  "skins.goal.frag": "टाइलें चटकाओ",
   "skins.goal.bats": "चमगादड़ों से बचो",
   "skins.goal.rockets": "रॉकेट की सवारी",
   "skins.goal.steps": "कुल कदम",
