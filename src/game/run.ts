@@ -68,8 +68,8 @@ export function beginRun(){
   GS.state="play"; show(null);
 }
 
-// ---- revive: one per run, offered for a short window after you die. later this is
-// where an ad goes; for now it's free. you come back on the last fork you passed.
+// ---- revive: one per run, offered for a short window after you die (behind an ad in the app).
+// you come back on the last safe platform you landed on.
 let runPrevBest=0;
 let forks: Plat[]=[]; let lastSafe: Plat | null=null;
 function safeGround(q: Plat | null): q is Plat{
@@ -81,8 +81,8 @@ export function noteLanding(q: Plat){                       // remember where yo
   if(waysUp(q)>1 && forks[forks.length-1]!==q){ forks.push(q); if(forks.length>8) forks.shift(); }
 }
 function revivePoint(){
-  for(var i=forks.length-1;i>=0;i--) if(safeGround(forks[i])) return forks[i];   // last fork
   if(safeGround(lastSafe)) return lastSafe;                                      // last safe tile
+  for(var i=forks.length-1;i>=0;i--) if(safeGround(forks[i])) return forks[i];   // else the last fork that still stands
   var bestQ=null;                                                                // nearest safe below
   for(var j=0;j<GS.plats.length;j++){ var q=GS.plats[j];
     if(safeGround(q) && q.y<=GS.maxY && (!bestQ || q.y>bestQ.y)) bestQ=q; }
