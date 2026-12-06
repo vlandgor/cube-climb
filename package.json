@@ -1,6 +1,6 @@
 {
   "name": "cube-climb",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Cube Climb by Playcebo Games: TypeScript + Vite, wrapped for Android and iOS with Capacitor",
   "scripts": {
