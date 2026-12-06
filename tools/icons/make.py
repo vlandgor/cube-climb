@@ -57,29 +57,33 @@ for q, (w, h) in SPLASH.items():
 # Play Store icon: 512x512, full bleed (Play rounds the corners itself)
 full = art.FULL(None, view="18 18 72 72")
 save(render(full, 512).convert("RGB"), "store/icon-512.png")
-# Play Store feature graphic, 1024x500: the staircase climbing across, the name on the left.
-# no other words, so one image serves every store language
+# Play Store feature graphic, 1024x500: the icon's scene (the cube leaping in a dark-zone spotlight)
+# on the right, the name on the left. no other words, so one image serves every store language
 def feature():
-    tiles = []
-    for i in range(9):                        # a staircase rising left to right
-        cx, top = 470 + i * 70, 430 - i * 48
-        col, op = ("#5ad1a8", 1) if i < 3 else ("#7f8fae", .75 - i * .06)
-        tiles.append(f'<rect x="{cx-27}" y="{top}" width="54" height="13" rx="6" fill="{col}" opacity="{op:.2f}"/>')
-    lines = "".join(f'<line x1="0" x2="1024" y1="{y}" y2="{y}" stroke="#fff" stroke-opacity=".045" stroke-width="2"/>'
-                    for y in range(60, 500, 110))
+    def tile(cx, top, col, op, w=92, h=22):
+        return f'<rect x="{cx-w/2}" y="{top}" width="{w}" height="{h}" rx="{h/2}" fill="{col}" opacity="{op}"/>'
+    stars = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" opacity="{a}"/>'
+                    for x, y, r, a in ((60, 60, 2, .35), (980, 70, 2, .3), (520, 40, 1.6, .3),
+                                       (880, 450, 2, .25), (420, 470, 1.6, .2), (300, 90, 1.5, .25)))
+    tiles = (tile(560, 430, "#5ad1a8", .3) + tile(640, 370, "#5ad1a8", .55) + tile(720, 310, "#5ad1a8", .9)
+             + tile(800, 250, "#7f8fae", .6) + tile(880, 190, "#7f8fae", .35) + tile(960, 130, "#7f8fae", .2)
+             + tile(1040, 70, "#7f8fae", .1))
+    font = 'font-family="Inter Display, Inter, Noto Sans, Roboto, DejaVu Sans, sans-serif" font-weight="900"'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2846"/>
-<stop offset="1" stop-color="#0b0e14"/></linearGradient></defs>
-<rect width="1024" height="500" fill="url(#bg)"/>{lines}{"".join(tiles)}
-<rect x="{680-31}" y="{286-4}" width="62" height="21" rx="9" fill="none" stroke="#5ad1a8" stroke-opacity=".6" stroke-width="3"/>
-<path d="M610 331 Q612 262 636 250" fill="none" stroke="#cfe0ff" stroke-opacity=".45" stroke-width="4"
- stroke-linecap="round" stroke-dasharray="0.1 11"/>
-<g transform="rotate(12 652 220)"><rect x="626" y="194" width="52" height="52" rx="11" fill="#4b8bff"/>
-<rect x="633" y="201" width="38" height="7" rx="3.5" fill="#fff" opacity=".8"/></g>
-<text x="64" y="232" font-family="Noto Sans, Inter, Roboto, DejaVu Sans, sans-serif" font-weight="800"
- font-size="92" fill="#e6ebf5" letter-spacing="1">Cube</text>
-<text x="64" y="330" font-family="Noto Sans, Inter, Roboto, DejaVu Sans, sans-serif" font-weight="800"
- font-size="92" fill="#e6ebf5" letter-spacing="1">Climb</text>
+<defs><radialGradient id="bg" cx="737" cy="200" r="563" gradientUnits="userSpaceOnUse" gradientTransform="translate(737 200) scale(1 .667) translate(-737 -200)">
+<stop offset="0" stop-color="#2b3d70"/><stop offset=".55" stop-color="#0e1322"/><stop offset="1" stop-color="#05070b"/></radialGradient>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<rect width="1024" height="500" fill="#05070b"/><rect width="1024" height="500" fill="url(#bg)"/>{stars}{tiles}
+<rect x="739" y="235" width="122" height="52" rx="26" fill="none" stroke="#5ad1a8" stroke-opacity=".7" stroke-width="5"/>
+<path d="M722 304 Q722 230 726 190" fill="none" stroke="#cfe0ff" stroke-opacity=".45" stroke-width="7"
+ stroke-linecap="round" stroke-dasharray="0.1 17"/>
+<g transform="rotate(13 740 120)">
+<rect x="684" y="64" width="112" height="112" rx="23" fill="#4b8bff" opacity=".6" filter="url(#glow)"/>
+<rect x="684" y="64" width="112" height="112" rx="23" fill="#4b8bff"/>
+<rect x="684" y="153.6" width="112" height="22.4" rx="11.2" fill="#000" opacity=".1"/>
+<rect x="698" y="78" width="84" height="14" rx="7" fill="#fff" opacity=".88"/></g>
+<text x="70" y="248" {font} font-size="112" fill="#f2f5fb" letter-spacing="-2">Cube</text>
+<text x="70" y="354" {font} font-size="112" fill="#5ad1a8" letter-spacing="-2">Climb</text>
 </svg>'''
 save(render(feature(), 1024, 500).convert("RGB"), "store/feature-graphic-1024x500.png")
 
